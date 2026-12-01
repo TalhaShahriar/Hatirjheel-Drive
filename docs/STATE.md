@@ -8,6 +8,7 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - Step 1.1: `PhysicsWorld` (`src/physics/world.ts`), smoothed `InputState` (`src/core/input.ts`), placeholder supercar + Rapier `DynamicRayCastVehicleController` (`src/vehicle/`), 30 seeded obstacle boxes (`src/world/testScene.ts`), and `?autodrive=1` (`src/debug/autodrive.ts`).
 - Step 1.2: `ChaseCameraSystem` (`src/render/chaseCamera.ts`), `drivetrainDisplay` (`src/vehicle/drivetrainDisplay.ts`), `HudSystem` (`src/ui/hud.ts`, `src/ui/hud.css`), `carImpact` event, and Noto Sans Bengali 400/700.
 - Step 1.3: Arcade `HandlingController` (`src/vehicle/handling.ts`), `grip`/`drift` presets, `GamepadReader` (`src/core/gamepad.ts`), `TestTrackSystem` (`src/world/testTrack.ts`), and `?handlingtest=1` (`src/debug/handlingTest.ts`). Measured: `0-100 km/h` = `3.62 s`, top speed = `268.6 km/h`.
+- Step 2.1: OSM fetcher (`tools/osm/fetch.mjs`, `npm run data:fetch`) downloaded Hatirjheel features to gitignored `data/raw/hatirjheel.osm.json` and `data/raw/bbox.json`.
 
 ## File map
 - `index.html` — `#game` full-window canvas and `#loading` overlay
@@ -35,6 +36,7 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - `src/debug/freeCamera.ts` — `FreeCameraSystem` (`F1` toggle, WASD/QE/Shift + pointer lock)
 - `src/core/rng.ts` — `makeRng(seed)` deterministic Mulberry32 PRNG
 - `tools/smoke.mjs` — headless Playwright + SwiftShader WebGL2 smoke runner (`docs/shots/<out>.png`, `docs/shots/latest.png`)
+- `tools/osm/fetch.mjs` — Overpass 2-stage OSM fetcher (`npm run data:fetch`) writing gitignored `data/raw/`
 - `src/debug/bookmarks.ts` — `BookmarksSystem` + `registerBookmark(name, getPose)`
 
 ## Public APIs
@@ -85,3 +87,4 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - `InputState` in `src/core/types.ts` is `Record<string, never>` until Step 1.1 creates `src/core/input.ts`.
 - `npm run lint` uses `--no-error-on-unmatched-pattern` so `eslint src tools` passes while `tools/` had no JS/TS files yet.
 - **Smoke test (`npm run smoke` / `npm run smoke:all`):** Runs `npm run build` (skip with `--nobuild`), starts `vite preview --strictPort` on `--port=4173`, opens Chromium headless with SwiftShader WebGL2, waits for `window.__game.ready === true` (up to 120s), settles `--wait=3` s, saves `docs/shots/<out>.png` + `docs/shots/latest.png`, and prints one JSON line. Options: `--cam=spawn`, `--out=<cam>`, `--quality=low|medium|high`, `--wait=3`, `--width=1280`, `--height=720`, `--port=4173`, `--extra=QUERY`, `--nobuild`, `--all`. Note: FPS under SwiftShader is meaningless; check `drawCalls`, `triangles`, `errors`, and the screenshot.
+- **OSM fetch (`npm run data:fetch`):** Fetches Hatirjheel lake bbox + 250 m margin (`south: 23.745401, west: 90.391901, north: 23.776677, east: 90.42537`) from Overpass API with 4-attempt backoff + kumi mirror fallback; writes `data/raw/hatirjheel.osm.json` and `data/raw/bbox.json`.

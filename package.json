@@ -11,7 +11,8 @@
     "lint": "eslint --no-error-on-unmatched-pattern src tools",
     "format": "prettier --write .",
     "smoke": "node tools/smoke.mjs",
-    "smoke:all": "node tools/smoke.mjs --all"
+    "smoke:all": "node tools/smoke.mjs --all",
+    "data:fetch": "node tools/osm/fetch.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",

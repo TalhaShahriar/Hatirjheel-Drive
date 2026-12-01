@@ -12,7 +12,7 @@ Mark [x] when done, [~] when in progress.
 - [x] 1.3 Handling tuning and test track (tag v0.1)
 
 ## Phase 2 Real Hatirjheel layout
-- [ ] 2.1 Fetch OpenStreetMap data
+- [x] 2.1 Fetch OpenStreetMap data
 - [ ] 2.2 Process data into world.json
 - [ ] 2.3 Road meshes, collision, minimap
 - [ ] 2.4 Lake, ground, boundaries, camera bookmarks (tag v0.2)
