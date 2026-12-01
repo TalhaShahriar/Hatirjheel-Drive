@@ -13,6 +13,7 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - Step 2.3: Real Hatirjheel road network (`src/world/worldData.ts`, `roadGeometry.ts`, `roads.ts`), 250 m chunked meshes + welded Rapier trimesh colliders, loop spawn & `R` nearest-loop reset, `MinimapSystem` (`src/ui/minimap.ts`), and `lake`/`bridge`/`street` bookmarks.
 - Step 2.4: `LakeSystem` (`src/world/lake.ts` with `shoreDist` & embankment), hole-cut `GroundSystem` + chunked ground trimeshes + boundary walls (`src/world/ground.ts`), walkway end-ramps, `RespawnSystem` (`src/vehicle/respawn.ts`) with 1 s fade + `?lakeTest=1`.
 - Step 3.1: Asset optimization (`tools/assets/optimize.mjs`), license checker (`tools/assets/check-licenses.mjs` wired to `prebuild`), Basis transcoder copy (`tools/assets/copy-basis.mjs` wired to `postinstall`), and `src/render/loaders.ts` (`loadGLTF`, `loadTexture`, `disposeCached`).
+- Step 3.2: Night mood (`src/render/environment.ts` TSL sky dome + stars, Poly Haven `blaubeuren_night_1k.hdr` IBL, texel-snapped moon shadow, `exponentialHeightFogFactor`; `src/render/post.ts` `RenderPipeline` with bloom, speed radial blur, color grade, vignette, FXAA; `compileAsync`).
 
 ## File map
 - `index.html` — `#game` full-window canvas and `#loading` overlay
@@ -56,6 +57,8 @@ Updated by the agent at the end of every step. Keep it short and factual.
 
 ## Public APIs
 - `src/render/loaders.ts` — `initLoaders`, `loadGLTF`, `loadTexture`, `disposeCached` (Meshopt + KTX2 + loading bar progress)
+- `src/render/environment.ts` — `EnvironmentSystem` (TSL sky dome + stars, `RGBELoader` HDRI env, moon shadow, height fog)
+- `src/render/post.ts` — `PostSystem` (`RenderPipeline`: bloom, `radialBlur`, color grade, vignette, `fxaa`, disabled on `low`/`nopost=1`)
 - `tools/assets/optimize.mjs` — dedup/prune/weld/simplify/resample/resize/WebP-or-KTX2/meshopt GLB pipeline (`npm run assets:optimize`)
 - `tools/assets/check-licenses.mjs` — verifies `assets-src` and `public/assets` against `assets.csv` (`npm run assets:check`, `prebuild`)
 - `tools/assets/copy-basis.mjs` — copies `basis_transcoder.{js,wasm}` into `public/basis/` (`postinstall`)
@@ -92,7 +95,8 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - `obstacles`: `count`, `minSize`, `maxSize`, `minDist`, `maxDist`, `color`
 - `camera`: `chaseDist`, `chaseHeight`, `chaseLookAhead`, `chaseLookHeight`, `farChaseDist`, `farChaseHeight`, `hoodOffset`, `hoodLookAhead`, `springStiffness`, `springDamping`, `velBlendMinKmh`, `velBlendMaxKmh`, `velBlendMaxWeight`, `dirSmoothRate`, `fovMin`, `fovMax`, `fovMaxSpeedKmh`, `fovSmoothRate`, `shakeBaseAmp`, `shakeSpeedAmp`, `impactMaxAmp`, `impactDecaySeconds`, `minGroundClearance`
 - `hud`: `idleRpm`, `redlineRpm`, `shiftPointsKmh`
-- `lighting`: `exposure`
+- `lighting`: `exposure` (`0.95`), `toneMapping` (`'agx'`), `environmentIntensity` (`0.6`), `skyZenithColor` (`0x05070f`), `skyMidColor` (`0x0e1d40`), `skyHorizonColor` (`0xff8a3d`), `skyHorizonDeg` (`8`), `skyHorizonStrength` (`0.42`), `starMinElevDeg` (`25`), `starIntensity` (`0.4`), `moonColor` (`0x8fb2ff`), `moonIntensity` (`0.48`), `moonAzimuthDeg` (`215`), `moonElevationDeg` (`35`), `moonShadowSize` (`1024`), `moonShadowExtent` (`150`), `fogColor` (`0x261e2e`), `fogDensity` (`0.0009`), `fogScaleHeight` (`45`)
+- `post`: `bloomThreshold` (`0.9`), `bloomStrength` (`0.9`), `bloomRadius` (`0.6`), `vignetteStrength` (`0.35`), `shadowBlueLift` (`0.04`), `highlightWarmth` (`0.03`), `radialBlurStartKmh` (`150`), `radialBlurMaxKmh` (`280`), `radialBlurMaxStrength` (`0.3`)
 - `debug`: `showStats`, `readyFrameCount`, `freeCamMoveSpeed`, `freeCamFastMultiplier`, `freeCamLookSensitivity`, `freeCamMaxPitchRad`
 - `dynamicResolution`: `minScale`, `step`, `lowFpsThreshold`, `highFpsThreshold`, `windowSeconds`, `cooldownSeconds`
 - `testScene`: `groundSize`, `groundColor`, `cubeSize`, `cubeColor`, `cubePos`, `cubeSpinRadPerSec`, `cameraPos`, `sunColor`, `sunIntensity`, `sunPos`, `ambientColor`, `ambientIntensity`, `skyTopColor`, `skyBottomColor`
@@ -100,7 +104,7 @@ Updated by the agent at the end of every step. Keep it short and factual.
 ## API notes (installed library versions and real names used)
 - `three`: `0.187.0` (`@types/three`: `0.187.0`), `vite`: `8.4.0`, `typescript`: `6.0.3`, `@dimforge/rapier3d-compat`: `0.21.0`, `lil-gui`: `0.21.0`, `@fontsource/noto-sans-bengali`: `5.3.0`.
 - `WebGPURenderer` (`three/webgpu`): `await renderer.init()`, `forceWebGL: preference === 'webgl'`, synchronous `renderer.render(scene, camera)`, `renderer.dispose(): Promise<void>`.
-- `renderer.info`: `render.drawCalls`, `render.triangles`, `memory.geometries`, `memory.textures`.
+- **Three.js `0.187.0` APIs:** `PostProcessing` is deprecated in favor of `THREE.RenderPipeline(renderer, outputNode)` with `pipeline.render()`; `exponentialHeightFogFactor(density, height)` is built into `three/tsl` (`scene.fogNode = fog(color, factor)`); `radialBlur` is at `three/examples/jsm/tsl/display/radialBlur.js`; `scene.environmentIntensity` is supported directly; `renderer.compileAsync(scene, camera)` runs in `Game.start()`.
 - Backend detection: `'isWebGPUBackend' in renderer.backend && renderer.backend.isWebGPUBackend === true`.
 - Vite 8 (Rolldown): `build.rollupOptions.output.manualChunks` must be a function `(id) => string | undefined`.
 - Rapier `0.21.0`: `world.createVehicleController(chassis)` returns `DynamicRayCastVehicleController`; forward axis setter is `controller.setIndexForwardAxis = 2` (NOT `indexForwardAxis`); `updateVehicle(dt, undefined, undefined, (col) => col.handle !== chassisHandle)` excludes the chassis collider; CoM lowered via `chassisBody.setAdditionalMassProperties(...)`; with `axle = (1,0,0)` and `dir = (0,-1,0)`, positive `engineForce` drives `-Z` (forward).

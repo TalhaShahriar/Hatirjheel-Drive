@@ -14,9 +14,14 @@ export class Game {
   private rendererCtx: RendererContext | null = null;
   private loop: GameLoop | null = null;
   private ctx: GameContext | null = null;
+  private customRender: (() => boolean) | null = null;
 
   register(system: System): void {
     this.systems.push(system);
+  }
+
+  setCustomRender(fn: () => boolean): void {
+    this.customRender = fn;
   }
 
   async start(canvas: HTMLCanvasElement, loadingEl: HTMLElement | null): Promise<void> {
@@ -55,6 +60,8 @@ export class Game {
       await system.init?.(ctx);
     }
 
+    await this.rendererCtx.renderer.compileAsync(scene, camera);
+
     const onResize = (): void => {
       const w = window.innerWidth;
       const h = window.innerHeight;
@@ -79,6 +86,7 @@ export class Game {
         }
       },
       render: () => {
+        if (this.customRender?.()) return;
         this.rendererCtx?.renderer.render(scene, camera);
       },
     });

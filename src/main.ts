@@ -15,7 +15,7 @@ import {
   StatsOverlaySystem,
   TestHookSystem,
 } from './debug';
-import { ChaseCameraSystem } from './render/chaseCamera';
+import { ChaseCameraSystem, EnvironmentSystem, PostSystem } from './render';
 import { HudSystem, MinimapSystem } from './ui';
 import { RespawnSystem, VehicleSystem } from './vehicle';
 import {
@@ -48,10 +48,14 @@ async function bootstrap(): Promise<void> {
     () => freeCam.isEnabled(),
   );
   const hud = new HudSystem(() => vehicle.telemetry);
+  const env = new EnvironmentSystem(() => vehicle.telemetry);
+  const post = new PostSystem(() => vehicle.telemetry);
 
   const game = new Game();
+  game.setCustomRender(() => post.render());
   game.register(new AutodriveSystem());
   game.register(vehicle);
+  game.register(env);
 
   let worldData: Awaited<ReturnType<typeof loadWorldData>> | null = null;
   let bounds: WorldBounds | null = null;
@@ -98,6 +102,7 @@ async function bootstrap(): Promise<void> {
   game.register(new RespawnSystem(vehicle, bounds, lakeTestPos));
   game.register(new HandlingTestSystem(vehicle));
   game.register(chaseCam);
+  game.register(post);
   game.register(hud);
   if (worldData) {
     game.register(new MinimapSystem(worldData, () => vehicle.telemetry));

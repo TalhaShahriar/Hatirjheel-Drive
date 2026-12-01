@@ -1,6 +1,5 @@
 import type RAPIER from '@dimforge/rapier3d-compat';
 import * as THREE from 'three/webgpu';
-import { config } from '../core/config';
 import type { GameContext, System } from '../core/types';
 import {
   buildCurbRibbons,
@@ -125,28 +124,6 @@ export class RoadsSystem implements System {
 
   init(ctx: GameContext): void {
     this.ctx = ctx;
-
-    // Sky gradient + lights (ground is owned by GroundSystem)
-    const t = config.testScene;
-    const skyCanvas = document.createElement('canvas');
-    skyCanvas.width = 2;
-    skyCanvas.height = 128;
-    const c2d = skyCanvas.getContext('2d');
-    if (c2d) {
-      const grad = c2d.createLinearGradient(0, 0, 0, skyCanvas.height);
-      grad.addColorStop(0, t.skyTopColor);
-      grad.addColorStop(1, t.skyBottomColor);
-      c2d.fillStyle = grad;
-      c2d.fillRect(0, 0, skyCanvas.width, skyCanvas.height);
-    }
-    const skyTex = new THREE.CanvasTexture(skyCanvas);
-    skyTex.colorSpace = THREE.SRGBColorSpace;
-    ctx.scene.background = skyTex;
-
-    ctx.scene.add(new THREE.AmbientLight(t.ambientColor, t.ambientIntensity));
-    const sun = new THREE.DirectionalLight(t.sunColor, t.sunIntensity);
-    sun.position.set(...t.sunPos);
-    ctx.scene.add(sun);
 
     // Group roads into 250 m chunks and track 3-way+ intersections
     const chunks = new Map<string, ChunkBucket>();

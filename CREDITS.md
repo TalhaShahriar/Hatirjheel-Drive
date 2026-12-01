@@ -7,6 +7,7 @@ Derived world geometry in `public/data/world.json` is generated from OpenStreetM
 ## 3D models
 
 ## Textures and HDRIs
+- Blaubeuren Night 1k HDRI — Andreas Mischok (CC0, https://polyhaven.com/a/blaubeuren_night)
 
 ## Audio
 
