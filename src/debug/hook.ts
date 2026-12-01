@@ -21,6 +21,10 @@ export interface GameHook {
     speedKmh: number;
     position: [number, number, number];
   };
+  handling?: {
+    zeroToHundredSec: number | null;
+    topSpeedKmh: number;
+  };
 }
 
 declare global {

@@ -3,6 +3,7 @@ import * as THREE from 'three/webgpu';
 import { config } from '../core/config';
 import type { GameContext, System } from '../core/types';
 import { buildPlaceholderCarMesh, type CarVisual } from './carBody';
+import { HandlingController } from './handling';
 
 export interface VehicleTelemetry {
   readonly position: THREE.Vector3;
@@ -12,7 +13,7 @@ export interface VehicleTelemetry {
   readonly speedKmh: number;
 }
 
-/** Rapier raycast vehicle controller + interpolated visual car & telemetry. */
+/** Rapier raycast vehicle controller + arcade handling + interpolated visual car. */
 export class VehicleSystem implements System {
   readonly name = 'vehicle';
 
@@ -21,6 +22,7 @@ export class VehicleSystem implements System {
   private chassisCollider: RAPIER.Collider | null = null;
   private controller: RAPIER.DynamicRayCastVehicleController | null = null;
   private visual: CarVisual | null = null;
+  private readonly handling = new HandlingController();
 
   private readonly prevPos = new THREE.Vector3(...config.car.spawnPos);
   private readonly currPos = new THREE.Vector3(...config.car.spawnPos);
@@ -57,7 +59,7 @@ export class VehicleSystem implements System {
     this.chassisBody = ctx.physics.createDynamicBody({
       type: 'dynamic',
       position: c.spawnPos,
-      linearDamping: 0.05,
+      linearDamping: 0.02,
       angularDamping: 0.25,
     });
 
@@ -96,7 +98,7 @@ export class VehicleSystem implements System {
     ctx.scene.add(this.visual.root);
   }
 
-  private resetCar(): void {
+  resetCar(): void {
     if (!this.chassisBody) return;
     const [x, y, z] = config.car.spawnPos;
     this.chassisBody.setTranslation({ x, y, z }, true);
@@ -115,6 +117,7 @@ export class VehicleSystem implements System {
     this.currSpin = 0;
     this.forwardSpeed = 0;
     this.speedKmh = 0;
+    this.handling.reset();
   }
 
   fixedUpdate(dt: number): void {
@@ -131,7 +134,6 @@ export class VehicleSystem implements System {
     this.prevSpin = this.currSpin;
 
     const c = config.car;
-    const input = this.ctx.input;
     const t = this.chassisBody.translation();
     const r = this.chassisBody.rotation();
     this.currPos.set(t.x, t.y, t.z);
@@ -140,10 +142,7 @@ export class VehicleSystem implements System {
     const lv = this.chassisBody.linvel();
     this.currVel.set(lv.x, lv.y, lv.z);
 
-    // Detect sudden velocity change as a collision impact
-    const dvx = this.currVel.x - this.prevVel.x;
-    const dvz = this.currVel.z - this.prevVel.z;
-    const dvHoriz = Math.hypot(dvx, dvz);
+    const dvHoriz = Math.hypot(this.currVel.x - this.prevVel.x, this.currVel.z - this.prevVel.z);
     if (dvHoriz > c.impactMinDeltaMs) {
       const strength = Math.min(
         1,
@@ -152,50 +151,20 @@ export class VehicleSystem implements System {
       this.ctx.bus.emit('carImpact', { strength });
     }
 
-    // Car faces -Z local
     this.forwardVec.set(0, 0, -1).applyQuaternion(this.currQuat);
     this.forwardSpeed =
       lv.x * this.forwardVec.x + lv.y * this.forwardVec.y + lv.z * this.forwardVec.z;
     this.speedKmh = Math.abs(this.forwardSpeed) * 3.6;
 
-    const steerT = Math.min(1, this.speedKmh / c.steerReduceSpeedKmh);
-    const maxSteer = c.maxSteerAngle + (c.minSteerAngle - c.maxSteerAngle) * steerT;
-    this.currentSteer = input.steer * maxSteer;
-    this.controller.setWheelSteering(0, this.currentSteer);
-    this.controller.setWheelSteering(1, this.currentSteer);
-
-    const halfDrive = c.engineForce * 0.5;
-    let rearEngine = input.throttle * halfDrive;
-    let frontBrake = 0;
-    let rearBrake = 0;
-
-    if (input.brake > 0) {
-      if (this.forwardSpeed > 1) {
-        frontBrake = input.brake * c.brakeForce;
-        rearBrake = input.brake * c.brakeForce;
-      } else {
-        rearEngine = -input.brake * halfDrive * 0.4;
-      }
-    }
-
-    if (input.handbrake) {
-      rearEngine = 0;
-      rearBrake = c.handbrakeForce;
-    }
-
-    this.controller.setWheelEngineForce(0, 0);
-    this.controller.setWheelEngineForce(1, 0);
-    this.controller.setWheelEngineForce(2, rearEngine);
-    this.controller.setWheelEngineForce(3, rearEngine);
-
-    this.controller.setWheelBrake(0, frontBrake);
-    this.controller.setWheelBrake(1, frontBrake);
-    this.controller.setWheelBrake(2, rearBrake);
-    this.controller.setWheelBrake(3, rearBrake);
-
-    const speedSq = lv.x * lv.x + lv.y * lv.y + lv.z * lv.z;
-    const downforce = Math.min(c.maxDownforce, c.downforce * speedSq);
-    this.chassisBody.applyImpulse({ x: 0, y: -downforce * dt, z: 0 }, true);
+    this.currentSteer = this.handling.step(
+      dt,
+      this.chassisBody,
+      this.controller,
+      this.ctx.input,
+      this.currQuat,
+      this.forwardSpeed,
+      this.speedKmh,
+    );
 
     const chassisHandle = this.chassisCollider.handle;
     this.controller.updateVehicle(dt, undefined, undefined, (col) => col.handle !== chassisHandle);

@@ -1,5 +1,11 @@
 import GUI from 'lil-gui';
-import { applyQualityPreset, config, type QualityPresetName } from '../core/config';
+import {
+  applyCarPreset,
+  applyQualityPreset,
+  config,
+  type CarPresetName,
+  type QualityPresetName,
+} from '../core/config';
 import type { GameContext, System } from '../core/types';
 
 /** Live config tuning panel via lil-gui, active when ?debug=1. */
@@ -47,6 +53,20 @@ export class DebugGuiSystem implements System {
     const physicsFolder = gui.addFolder('Physics');
     physicsFolder.add(config.physics, 'gravity', -20, -1, 0.1);
     physicsFolder.add(config.physics, 'maxSubSteps', 1, 10, 1);
+
+    const carFolder = gui.addFolder('Car');
+    carFolder
+      .add(config.car, 'preset', ['grip', 'drift'])
+      .name('carPreset')
+      .onChange((value: CarPresetName) => {
+        applyCarPreset(value);
+        for (const c of gui.controllersRecursive()) {
+          c.updateDisplay();
+        }
+      });
+    carFolder.add(config.car, 'frontFrictionSlip', 1.0, 5.0, 0.1);
+    carFolder.add(config.car, 'rearFrictionSlip', 1.0, 5.0, 0.1);
+    carFolder.add(config.car, 'stabilityGain', 0, 5000, 100);
 
     const lightingFolder = gui.addFolder('Lighting');
     lightingFolder.add(config.lighting, 'exposure', 0.2, 3.0, 0.05);

@@ -8,6 +8,7 @@ import {
   BookmarksSystem,
   DebugGuiSystem,
   FreeCameraSystem,
+  HandlingTestSystem,
   StatsOverlaySystem,
   TestHookSystem,
 } from './debug';
@@ -15,6 +16,7 @@ import { ChaseCameraSystem } from './render/chaseCamera';
 import { HudSystem } from './ui/hud';
 import { VehicleSystem } from './vehicle';
 import { TestSceneSystem } from './world/testScene';
+import { TestTrackSystem } from './world/testTrack';
 
 async function bootstrap(): Promise<void> {
   const loadingEl = document.getElementById('loading');
@@ -37,6 +39,8 @@ async function bootstrap(): Promise<void> {
   game.register(new AutodriveSystem());
   game.register(vehicle);
   game.register(new TestSceneSystem());
+  game.register(new TestTrackSystem());
+  game.register(new HandlingTestSystem(vehicle));
   game.register(chaseCam);
   game.register(hud);
   game.register(new DynamicResolutionSystem());

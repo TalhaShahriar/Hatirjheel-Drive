@@ -1,4 +1,5 @@
 import { config } from './config';
+import { GamepadReader } from './gamepad';
 import type { System } from './types';
 
 export type InputAction =
@@ -53,6 +54,7 @@ export class InputState implements System {
   cycleCamera = false;
 
   private readonly held = new Set<InputAction>();
+  private readonly gamepad = new GamepadReader();
   private autodriveThrottle = false;
   private onKeyDown: ((e: KeyboardEvent) => void) | null = null;
   private onKeyUp: ((e: KeyboardEvent) => void) | null = null;
@@ -96,10 +98,17 @@ export class InputState implements System {
   }
 
   fixedUpdate(dt: number): void {
-    const targetThrottle = this.autodriveThrottle || this.held.has('throttle') ? 1 : 0;
-    const targetBrake = this.held.has('brake') ? 1 : 0;
-    const targetSteer =
-      (this.held.has('steerLeft') ? 1 : 0) - (this.held.has('steerRight') ? 1 : 0);
+    const gp = this.gamepad.read();
+    if (gp.resetPressed) this.reset = true;
+    if (gp.cycleCameraPressed) this.cycleCamera = true;
+
+    const kbThrottle = this.autodriveThrottle || this.held.has('throttle') ? 1 : 0;
+    const kbBrake = this.held.has('brake') ? 1 : 0;
+    const kbSteer = (this.held.has('steerLeft') ? 1 : 0) - (this.held.has('steerRight') ? 1 : 0);
+
+    const targetThrottle = Math.max(kbThrottle, gp.throttle);
+    const targetBrake = Math.max(kbBrake, gp.brake);
+    const targetSteer = Math.abs(gp.steer) > Math.abs(kbSteer) ? gp.steer : kbSteer;
 
     this.throttle = moveToward(this.throttle, targetThrottle, config.input.throttleRate * dt);
     this.brake = moveToward(this.brake, targetBrake, config.input.brakeRate * dt);
@@ -107,7 +116,7 @@ export class InputState implements System {
     const steerRate =
       targetSteer === 0 ? config.input.steerReturnRate : config.input.steerRate;
     this.steer = moveToward(this.steer, targetSteer, steerRate * dt);
-    this.handbrake = this.held.has('handbrake');
+    this.handbrake = this.held.has('handbrake') || gp.handbrake;
   }
 
   consumeReset(): boolean {

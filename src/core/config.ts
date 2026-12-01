@@ -1,4 +1,5 @@
 export type QualityPresetName = 'low' | 'medium' | 'high';
+export type CarPresetName = 'grip' | 'drift';
 
 export interface QualityPreset {
   renderScale: number;
@@ -6,10 +7,21 @@ export interface QualityPreset {
   post: boolean;
 }
 
+export interface CarPreset {
+  frontFrictionSlip: number;
+  rearFrictionSlip: number;
+  stabilityGain: number;
+}
+
 export const qualityPresets: Record<QualityPresetName, QualityPreset> = {
   low: { renderScale: 0.6, shadows: false, post: false },
   medium: { renderScale: 0.8, shadows: true, post: true },
   high: { renderScale: 1.0, shadows: true, post: true },
+};
+
+export const carPresets: Record<CarPresetName, CarPreset> = {
+  grip: { frontFrictionSlip: 3.2, rearFrictionSlip: 3.4, stabilityGain: 2500 },
+  drift: { frontFrictionSlip: 3.0, rearFrictionSlip: 2.2, stabilityGain: 1000 },
 };
 
 export const config = {
@@ -36,8 +48,11 @@ export const config = {
     steerReturnRate: 6,
     throttleRate: 6,
     brakeRate: 6,
+    gamepadDeadzone: 0.12,
+    gamepadSteerExponent: 1.4,
   },
   car: {
+    preset: 'grip' as CarPresetName,
     mass: 1400,
     chassisSize: [2.0, 1.1, 4.5] as readonly [number, number, number],
     comOffsetY: -0.35,
@@ -49,21 +64,50 @@ export const config = {
     suspensionRestLength: 0.3,
     suspensionStiffness: 35,
     maxSuspensionTravel: 0.25,
-    frontFrictionSlip: 3.0,
-    rearFrictionSlip: 3.2,
+    frontFrictionSlip: 3.2,
+    rearFrictionSlip: 3.4,
     dampingCompression: 2.4,
     dampingRelaxation: 3.0,
-    engineForce: 9000,
+    engineForce: 12000,
+    engineCurve: [
+      [0, 12800],
+      [60, 12400],
+      [120, 11000],
+      [180, 9800],
+      [240, 8200],
+      [290, 6200],
+    ] as readonly (readonly [number, number])[],
     brakeForce: 60,
     handbrakeForce: 100,
+    handbrakeSlipMult: 0.45,
+    handbrakeBrakeRatio: 0.4,
+    handbrakeRecoverSeconds: 0.4,
     maxSteerAngle: 0.5,
-    minSteerAngle: 0.15,
-    steerReduceSpeedKmh: 200,
+    minSteerAngle: 0.12,
+    steerReduceSpeedKmh: 250,
+    stabilityGain: 2500,
+    stabilityYawExcess: 0.6,
+    antiRollThreshold: 2.5,
+    antiRollDamping: 1800,
+    autoFlipDotThreshold: 0.2,
+    autoFlipSeconds: 2.0,
+    airDensity: 1.2,
+    dragCoeff: 0.68,
+    frontalArea: 2.1,
+    rollingResistance: 130,
     downforce: 0.5,
     maxDownforce: 6000,
-    spawnPos: [0, 1, 0] as readonly [number, number, number],
+    spawnPos: [150, 1, 0] as readonly [number, number, number],
     impactMinDeltaMs: 4,
     impactFullDeltaMs: 22,
+  },
+  testTrack: {
+    radiusX: 150,
+    radiusZ: 90,
+    roadWidth: 12,
+    curbSpacing: 2,
+    coneCount: 10,
+    segments: 240,
   },
   camera: {
     chaseDist: 6.5,
@@ -123,7 +167,7 @@ export const config = {
     cooldownSeconds: 2,
   },
   testScene: {
-    groundSize: 200,
+    groundSize: 600,
     groundColor: 0x222938,
     cubeSize: 1.5,
     cubeColor: 0xe63946,
@@ -146,4 +190,12 @@ export function applyQualityPreset(name: QualityPresetName): void {
   config.render.renderScale = preset.renderScale;
   config.quality.shadows = preset.shadows;
   config.quality.post = preset.post;
+}
+
+export function applyCarPreset(name: CarPresetName): void {
+  const preset = carPresets[name];
+  config.car.preset = name;
+  config.car.frontFrictionSlip = preset.frontFrictionSlip;
+  config.car.rearFrictionSlip = preset.rearFrictionSlip;
+  config.car.stabilityGain = preset.stabilityGain;
 }

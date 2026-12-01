@@ -1,4 +1,4 @@
-import { applyQualityPreset, type QualityPresetName } from './config';
+import { applyCarPreset, applyQualityPreset, type CarPresetName, type QualityPresetName } from './config';
 
 export type RendererPreference = 'auto' | 'webgl' | 'webgpu';
 
@@ -6,11 +6,13 @@ export interface UrlParams {
   debug: boolean;
   renderer: RendererPreference;
   quality: QualityPresetName | null;
+  carpreset: CarPresetName | null;
   cam: string | null;
   nopost: boolean;
   notraffic: boolean;
   smoke: boolean;
   autodrive: boolean;
+  handlingtest: boolean;
 }
 
 function parseBool(raw: string | null): boolean {
@@ -27,6 +29,11 @@ function parseQuality(raw: string | null): QualityPresetName | null {
   return null;
 }
 
+function parseCarPreset(raw: string | null): CarPresetName | null {
+  if (raw === 'grip' || raw === 'drift') return raw;
+  return null;
+}
+
 /** Parse window.location.search into validated UrlParams and apply quality preset if set. */
 export function parseUrlParams(search: string = window.location.search): UrlParams {
   const sp = new URLSearchParams(search);
@@ -35,15 +42,20 @@ export function parseUrlParams(search: string = window.location.search): UrlPara
     debug: parseBool(sp.get('debug')),
     renderer: parseRenderer(sp.get('renderer')),
     quality: parseQuality(sp.get('quality')),
+    carpreset: parseCarPreset(sp.get('carpreset')),
     cam: camRaw && camRaw.trim().length > 0 ? camRaw.trim() : null,
     nopost: parseBool(sp.get('nopost')),
     notraffic: parseBool(sp.get('notraffic')),
     smoke: parseBool(sp.get('smoke')),
     autodrive: parseBool(sp.get('autodrive')),
+    handlingtest: parseBool(sp.get('handlingtest')),
   };
 
   if (params.quality !== null) {
     applyQualityPreset(params.quality);
+  }
+  if (params.carpreset !== null) {
+    applyCarPreset(params.carpreset);
   }
 
   return params;

@@ -7,6 +7,7 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - Step 0.3: Headless Playwright + SwiftShader smoke test (`tools/smoke.mjs`), `npm run smoke`, `npm run smoke:all`, and seeded Mulberry32 PRNG (`src/core/rng.ts`).
 - Step 1.1: `PhysicsWorld` (`src/physics/world.ts`), smoothed `InputState` (`src/core/input.ts`), placeholder supercar + Rapier `DynamicRayCastVehicleController` (`src/vehicle/`), 30 seeded obstacle boxes (`src/world/testScene.ts`), and `?autodrive=1` (`src/debug/autodrive.ts`).
 - Step 1.2: `ChaseCameraSystem` (`src/render/chaseCamera.ts`), `drivetrainDisplay` (`src/vehicle/drivetrainDisplay.ts`), `HudSystem` (`src/ui/hud.ts`, `src/ui/hud.css`), `carImpact` event, and Noto Sans Bengali 400/700.
+- Step 1.3: Arcade `HandlingController` (`src/vehicle/handling.ts`), `grip`/`drift` presets, `GamepadReader` (`src/core/gamepad.ts`), `TestTrackSystem` (`src/world/testTrack.ts`), and `?handlingtest=1` (`src/debug/handlingTest.ts`). Measured: `0-100 km/h` = `3.62 s`, top speed = `268.6 km/h`.
 
 ## File map
 - `index.html` — `#game` full-window canvas and `#loading` overlay
@@ -18,10 +19,14 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - `src/core/loop.ts` — fixed 60 Hz accumulator loop (`maxSubSteps: 5`, `MAX_FRAME_DT: 0.1`)
 - `src/core/game.ts` — `Game` system registry, `init`/`fixedUpdate`/`update` orchestration, resize/teardown
 - `src/core/dynamicResolution.ts` — `DynamicResolutionSystem` (2s FPS window, 2s cooldown, 0.5..preset max)
-- `src/core/input.ts` — `InputState` smoothed keyboard axes (`throttle`, `brake`, `steer`, `handbrake`, `reset`, `cycleCamera`)
-- `src/physics/world.ts` — `PhysicsWorld` wrapping `RAPIER.World` + ground cuboid (`top y = -0.05`)
+- `src/core/input.ts` — `InputState` smoothed keyboard + gamepad axes (`throttle`, `brake`, `steer`, `handbrake`, `reset`, `cycleCamera`)
+- `src/core/gamepad.ts` — `GamepadReader` (`navigator.getGamepads()` triggers, stick deadzone/curve, A/Y/RB)
+- `src/physics/world.ts` — `PhysicsWorld` wrapping `RAPIER.World` + ground cuboid (3000 m half-extents, `top y = -0.05`)
 - `src/vehicle/carBody.ts` — `buildPlaceholderCarMesh()` (`CarVisual`)
-- `src/vehicle/vehicle.ts` — `VehicleSystem` (`DynamicRayCastVehicleController`, interpolation, follow camera)
+- `src/vehicle/handling.ts` — `HandlingController` & `evaluateEngineForce` (speed steer, drift, stability, anti-roll, auto-flip, drag)
+- `src/vehicle/vehicle.ts` — `VehicleSystem` (`DynamicRayCastVehicleController`, interpolation)
+- `src/debug/handlingTest.ts` — `HandlingTestSystem` (`?handlingtest=1` headless 0-100 & top speed benchmark)
+- `src/world/testTrack.ts` — `TestTrackSystem` (~1.5 km loop, instanced red/white curbs, 10 cones, `TEST_TRACK_CHECKPOINTS`)
 - `src/debug/autodrive.ts` — `AutodriveSystem` (`?autodrive=1` holds full throttle for 3 s)
 - `src/world/testScene.ts` — ground plane, sky gradient, lighting, and 30 seeded static obstacle boxes
 - `src/debug/hook.ts` — `TestHookSystem` (`window.__game`)
@@ -44,7 +49,11 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - `drivetrainDisplay`: `getGearIndicator(forwardSpeedMs, throttle, brake): 'D' | 'R' | 'N'`, `getGear(speedKmh): number`, `getRpm(speedKmh, throttle): number` (`src/vehicle/drivetrainDisplay.ts`)
 - `HudSystem`: `constructor(getTelemetry)` (`src/ui/hud.ts`)
 - `EventBus` events: `resize`, `qualityChanged`, `carImpact: { strength: number }` (`src/core/events.ts`)
-- `parseUrlParams(search?: string): UrlParams` (`debug`, `renderer`, `quality`, `cam`, `nopost`, `notraffic`, `smoke`, `autodrive`) (`src/core/params.ts`)
+- `parseUrlParams(search?: string): UrlParams` (`debug`, `renderer`, `quality`, `carpreset`, `cam`, `nopost`, `notraffic`, `smoke`, `autodrive`, `handlingtest`) (`src/core/params.ts`)
+- `applyCarPreset(name: 'grip' | 'drift'): void`, `carPresets` (`src/core/config.ts`)
+- `HandlingController`, `evaluateEngineForce(speedKmh): number` (`src/vehicle/handling.ts`)
+- `GamepadReader.read(): GamepadSample` (`src/core/gamepad.ts`)
+- `TEST_TRACK_CHECKPOINTS: TrackCheckpoint[]` (`src/world/testTrack.ts`)
 - `window.__game`: `{ ready, backend, errors, stats: { fps, frameMs, drawCalls, triangles, geometries, textures }, car: { speedKmh, position } }` (`src/debug/hook.ts`)
 - `registerBookmark(name: string, getPose: () => CameraPose): void` where `CameraPose = { position: [number, number, number]; target: [number, number, number] }` (`src/debug/bookmarks.ts`)
 - `config`, `qualityPresets`, `applyQualityPreset(name: QualityPresetName): void` (`src/core/config.ts`)

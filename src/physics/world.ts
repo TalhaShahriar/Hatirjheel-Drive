@@ -22,8 +22,8 @@ export class PhysicsWorld implements System {
     this.world = new RAPIER.World({ x: 0, y: config.physics.gravity, z: 0 });
     this.world.timestep = config.physics.fixedStep;
 
-    // Ground cuboid: half extents (500, 0.5, 500), top at y = -0.05 -> center y = -0.55
-    const ground = this.createStaticCuboid([500, 0.5, 500], [0, -0.55, 0]);
+    // Ground cuboid: half extents (3000, 0.5, 3000), top at y = -0.05 -> center y = -0.55
+    const ground = this.createStaticCuboid([3000, 0.5, 3000], [0, -0.55, 0]);
     this.groundBody = ground.body;
     this.groundCollider = ground.collider;
   }
