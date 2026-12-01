@@ -1,1 +1,3 @@
 name,file_path,source_url,author,license,license_url,date_downloaded,where_used,modified,notes
+Hatirjheel World Data,public/data/world.json,https://overpass-api.de/api/interpreter,OpenStreetMap contributors,ODbL-1.0,https://www.openstreetmap.org/copyright,2026-12-01,src/world/worldData.ts,y,Derived from OpenStreetMap data via tools/osm/process.mjs
+Noto Sans Bengali,node_modules/@fontsource/noto-sans-bengali,https://fonts.google.com/noto/specimen/Noto+Sans+Bengali,Google / Monotype,OFL-1.1,https://scripts.sil.org/OFL,2026-12-01,src/main.ts,n,Bundled via @fontsource/noto-sans-bengali

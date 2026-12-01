@@ -18,7 +18,7 @@ Mark [x] when done, [~] when in progress.
 - [x] 2.4 Lake, ground, boundaries, camera bookmarks (tag v0.2)
 
 ## Phase 3 Night graphics
-- [ ] 3.1 Asset pipeline and license checker
+- [x] 3.1 Asset pipeline and license checker
 - [ ] 3.2 Sky, tone mapping, fog, bloom
 - [ ] 3.3 Wet asphalt and lane markings
 - [ ] 3.4 Lamps, railings, headlights

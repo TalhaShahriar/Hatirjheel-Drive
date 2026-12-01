@@ -12,6 +12,7 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - Step 2.2: OSM processor (`tools/osm/process.mjs`, `validate.mjs`, `preview.mjs`, `publish.mjs`) generated `data/processed/world.json` and `public/data/world.json` (8 lakes, 1533 roads, 166 loop polylines, 25820.94 m loop length, 23906 buildings, 12 lamps, 220 trees) and `docs/shots/preview.png`.
 - Step 2.3: Real Hatirjheel road network (`src/world/worldData.ts`, `roadGeometry.ts`, `roads.ts`), 250 m chunked meshes + welded Rapier trimesh colliders, loop spawn & `R` nearest-loop reset, `MinimapSystem` (`src/ui/minimap.ts`), and `lake`/`bridge`/`street` bookmarks.
 - Step 2.4: `LakeSystem` (`src/world/lake.ts` with `shoreDist` & embankment), hole-cut `GroundSystem` + chunked ground trimeshes + boundary walls (`src/world/ground.ts`), walkway end-ramps, `RespawnSystem` (`src/vehicle/respawn.ts`) with 1 s fade + `?lakeTest=1`.
+- Step 3.1: Asset optimization (`tools/assets/optimize.mjs`), license checker (`tools/assets/check-licenses.mjs` wired to `prebuild`), Basis transcoder copy (`tools/assets/copy-basis.mjs` wired to `postinstall`), and `src/render/loaders.ts` (`loadGLTF`, `loadTexture`, `disposeCached`).
 
 ## File map
 - `index.html` — `#game` full-window canvas and `#loading` overlay
@@ -54,7 +55,10 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - `src/debug/bookmarks.ts` — `BookmarksSystem` + `registerBookmark(name, getPose)`
 
 ## Public APIs
-- `src/render/renderer.ts` — `createRenderer(canvas, preference)` using `THREE.WebGPURenderer`
+- `src/render/loaders.ts` — `initLoaders`, `loadGLTF`, `loadTexture`, `disposeCached` (Meshopt + KTX2 + loading bar progress)
+- `tools/assets/optimize.mjs` — dedup/prune/weld/simplify/resample/resize/WebP-or-KTX2/meshopt GLB pipeline (`npm run assets:optimize`)
+- `tools/assets/check-licenses.mjs` — verifies `assets-src` and `public/assets` against `assets.csv` (`npm run assets:check`, `prebuild`)
+- `tools/assets/copy-basis.mjs` — copies `basis_transcoder.{js,wasm}` into `public/basis/` (`postinstall`)
 - `src/render/chaseCamera.ts` — `ChaseCameraSystem` (chase, hood, farChase modes; spring damping, speed FOV, impact shake)
 - `src/vehicle/drivetrainDisplay.ts` — `getGearIndicator`, `getGear`, `getRpm`
 - `src/ui/hud.ts` / `src/ui/hud.css` — `HudSystem` (speed, D/R/N, RPM bar, minimap placeholder, debug FPS)
@@ -107,3 +111,4 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - **Smoke test (`npm run smoke` / `npm run smoke:all`):** Runs `npm run build` (skip with `--nobuild`), starts `vite preview --strictPort` on `--port=4173`, opens Chromium headless with SwiftShader WebGL2, waits for `window.__game.ready === true` (up to 120s), settles `--wait=3` s, saves `docs/shots/<out>.png` + `docs/shots/latest.png`, and prints one JSON line. Options: `--cam=spawn`, `--out=<cam>`, `--quality=low|medium|high`, `--wait=3`, `--width=1280`, `--height=720`, `--port=4173`, `--extra=QUERY`, `--nobuild`, `--all`. Note: FPS under SwiftShader is meaningless; check `drawCalls`, `triangles`, `errors`, and the screenshot.
 - **OSM fetch (`npm run data:fetch`):** Fetches Hatirjheel lake bbox + 250 m margin (`south: 23.745401, west: 90.391901, north: 23.776677, east: 90.42537`) from Overpass API with 4-attempt backoff + kumi mirror fallback; writes `data/raw/hatirjheel.osm.json` and `data/raw/bbox.json`.
 - **World data (`npm run data:process` / `data:preview` / `data:publish`):** Continuous red loop around the main Hatirjheel lake (`25820.94 m` across `166` loop polylines, including parallel service lanes and cross-bridges; no <40 m gaps on the main loop). Southwest narrow tail past the southwest bridge is orange non-loop.
+- **Asset pipeline (`npm run assets:optimize` / `assets:check`):** `sharp` resizes textures to 2048 px (`hero`/`car`) or 1024 px and converts to WebP when `toktx` is absent. To enable KTX2 on Windows later, install KTX-Software from https://github.com/KhronosGroup/KTX-Software/releases and add its `bin` folder to `PATH` so `toktx --version` works.

@@ -6,6 +6,7 @@ import { createGameLoop, type GameLoop } from './loop';
 import { parseUrlParams } from './params';
 import type { GameContext, System } from './types';
 import { PhysicsWorld } from '../physics/world';
+import { disposeCached, initLoaders } from '../render/loaders';
 import { createRenderer, type RendererContext } from '../render/renderer';
 
 export class Game {
@@ -24,6 +25,7 @@ export class Game {
       config.seed = 12345;
     }
     this.rendererCtx = await createRenderer(canvas, params.renderer);
+    initLoaders(this.rendererCtx.renderer);
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(
       config.render.fov,
@@ -102,6 +104,7 @@ export class Game {
     this.ctx?.input.dispose();
     this.ctx?.physics.dispose();
     this.ctx?.bus.clear();
+    disposeCached();
     void this.rendererCtx?.dispose();
   }
 }
