@@ -1,27 +1,63 @@
-export const CONFIG = {
-  timing: {
-    fixedDt: 1 / 60,
-    maxFrameDt: 0.1,
-  },
+export type QualityPresetName = 'low' | 'medium' | 'high';
+
+export interface QualityPreset {
+  renderScale: number;
+  shadows: boolean;
+  post: boolean;
+}
+
+export const qualityPresets: Record<QualityPresetName, QualityPreset> = {
+  low: { renderScale: 0.6, shadows: false, post: false },
+  medium: { renderScale: 0.8, shadows: true, post: true },
+  high: { renderScale: 1.0, shadows: true, post: true },
+};
+
+export const config = {
   render: {
+    renderScale: 1,
+    maxPixelRatio: 1,
     fov: 60,
     near: 0.1,
-    far: 1000,
-    skyColor: 0x1a2639,
-    cameraPos: [0, 3.5, 8] as const,
-    cameraLookAt: [0, 1, 0] as const,
+    far: 3000,
+  },
+  quality: {
+    preset: 'medium' as QualityPresetName,
+    shadows: true,
+    post: true,
+  },
+  physics: {
+    fixedStep: 1 / 60,
+    gravity: -9.81,
+    maxSubSteps: 5,
+  },
+  lighting: {
+    exposure: 1,
+  },
+  debug: {
+    showStats: false,
   },
   testScene: {
     groundSize: 200,
-    groundColor: 0x2c3545,
+    groundColor: 0x222938,
     cubeSize: 1.5,
     cubeColor: 0xe63946,
-    cubeHeight: 1.25,
-    cubeSpinRadPerSec: 1.2,
-    sunIntensity: 2.0,
+    cubePos: [0, 1, 0] as readonly [number, number, number],
+    cubeSpinRadPerSec: 0.8,
+    cameraPos: [6, 4, 8] as readonly [number, number, number],
     sunColor: 0xffd6a5,
-    sunPosition: [12, 20, 10] as const,
-    ambientIntensity: 0.4,
+    sunIntensity: 2.2,
+    sunPos: [12, 20, 10] as readonly [number, number, number],
     ambientColor: 0x8da9c4,
+    ambientIntensity: 0.45,
+    skyTopColor: '#0d1b2a',
+    skyBottomColor: '#2a1b3d',
   },
-} as const;
+};
+
+export function applyQualityPreset(name: QualityPresetName): void {
+  const preset = qualityPresets[name];
+  config.quality.preset = name;
+  config.render.renderScale = preset.renderScale;
+  config.quality.shadows = preset.shadows;
+  config.quality.post = preset.post;
+}

@@ -10,7 +10,7 @@
 ## Audio
 
 ## Fonts
-Noto Sans Bengali, SIL Open Font License 1.1.
+Noto Sans Bengali (`@fontsource/noto-sans-bengali`, 5.3.0), SIL Open Font License 1.1.
 
 ## Code libraries
 three.js (0.187.0, MIT), Rapier (`@dimforge/rapier3d-compat`, 0.21.0, Apache-2.0), lil-gui (0.21.0, MIT), Vite (8.4.0, MIT).

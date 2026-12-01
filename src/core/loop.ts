@@ -1,8 +1,9 @@
-import { CONFIG } from './config';
+import { config } from './config';
 
 export interface LoopCallbacks {
   fixedUpdate(dt: number): void;
-  render(alpha: number): void;
+  update(dt: number, alpha: number): void;
+  render(): void;
 }
 
 export interface GameLoop {
@@ -10,7 +11,9 @@ export interface GameLoop {
   stop(): void;
 }
 
-/** Fixed-timestep (60 Hz) accumulator loop with render interpolation alpha. */
+const MAX_FRAME_DT = 0.1;
+
+/** Fixed-step accumulator loop with max substeps and interpolation alpha. */
 export function createGameLoop(callbacks: LoopCallbacks): GameLoop {
   let rafId = 0;
   let running = false;
@@ -22,17 +25,24 @@ export function createGameLoop(callbacks: LoopCallbacks): GameLoop {
 
     const rawDt = (nowMs - lastTimeMs) / 1000;
     lastTimeMs = nowMs;
-    const frameDt = Math.min(Math.max(rawDt, 0), CONFIG.timing.maxFrameDt);
+    const frameDt = Math.min(Math.max(rawDt, 0), MAX_FRAME_DT);
 
     accumulator += frameDt;
-    const fixedDt = CONFIG.timing.fixedDt;
-    while (accumulator >= fixedDt) {
+    const fixedDt = config.physics.fixedStep;
+    let subSteps = 0;
+    while (accumulator >= fixedDt && subSteps < config.physics.maxSubSteps) {
       callbacks.fixedUpdate(fixedDt);
       accumulator -= fixedDt;
+      subSteps += 1;
+    }
+
+    if (subSteps === config.physics.maxSubSteps && accumulator >= fixedDt) {
+      accumulator = 0;
     }
 
     const alpha = accumulator / fixedDt;
-    callbacks.render(alpha);
+    callbacks.update(frameDt, alpha);
+    callbacks.render();
 
     if (running) {
       rafId = requestAnimationFrame(tick);

@@ -1,0 +1,95 @@
+import * as THREE from 'three/webgpu';
+import { config } from './config';
+import { EventBus } from './events';
+import { createGameLoop, type GameLoop } from './loop';
+import type { GameContext, System } from './types';
+import { PhysicsWorld } from '../physics/world';
+import { createRenderer, type RendererContext } from '../render/renderer';
+
+export class Game {
+  private readonly systems: System[] = [];
+  private rendererCtx: RendererContext | null = null;
+  private loop: GameLoop | null = null;
+  private ctx: GameContext | null = null;
+
+  register(system: System): void {
+    this.systems.push(system);
+  }
+
+  async start(canvas: HTMLCanvasElement, loadingEl: HTMLElement | null): Promise<void> {
+    this.rendererCtx = await createRenderer(canvas);
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(
+      config.render.fov,
+      window.innerWidth / window.innerHeight,
+      config.render.near,
+      config.render.far,
+    );
+    const physics = new PhysicsWorld();
+    await physics.init();
+    const bus = new EventBus();
+
+    const ctx: GameContext = {
+      renderer: this.rendererCtx.renderer,
+      scene,
+      camera,
+      physics,
+      input: {},
+      config,
+      bus,
+      params: {},
+    };
+    this.ctx = ctx;
+
+    for (const system of this.systems) {
+      await system.init?.(ctx);
+    }
+
+    const onResize = (): void => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      this.rendererCtx?.resize(w, h);
+      bus.emit('resize', { width: w, height: h });
+    };
+    window.addEventListener('resize', onResize);
+
+    this.loop = createGameLoop({
+      fixedUpdate: (dt: number) => {
+        for (const system of this.systems) {
+          system.fixedUpdate?.(dt);
+        }
+      },
+      update: (dt: number, alpha: number) => {
+        for (const system of this.systems) {
+          system.update?.(dt, alpha);
+        }
+      },
+      render: () => {
+        this.rendererCtx?.renderer.render(scene, camera);
+      },
+    });
+
+    const onUnload = (): void => {
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('beforeunload', onUnload);
+      this.dispose();
+    };
+    window.addEventListener('beforeunload', onUnload);
+
+    if (loadingEl) {
+      loadingEl.classList.add('hidden');
+    }
+    this.loop.start();
+  }
+
+  dispose(): void {
+    this.loop?.stop();
+    for (let i = this.systems.length - 1; i >= 0; i -= 1) {
+      this.systems[i]?.dispose?.();
+    }
+    this.ctx?.bus.clear();
+    void this.rendererCtx?.dispose();
+  }
+}
