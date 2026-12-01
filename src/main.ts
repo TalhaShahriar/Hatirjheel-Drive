@@ -1,6 +1,14 @@
 import '@fontsource/noto-sans-bengali/400.css';
 import RAPIER from '@dimforge/rapier3d-compat';
+import { DynamicResolutionSystem } from './core/dynamicResolution';
 import { Game } from './core/game';
+import {
+  BookmarksSystem,
+  DebugGuiSystem,
+  FreeCameraSystem,
+  StatsOverlaySystem,
+  TestHookSystem,
+} from './debug';
 import { TestSceneSystem } from './world/testScene';
 
 async function bootstrap(): Promise<void> {
@@ -14,6 +22,12 @@ async function bootstrap(): Promise<void> {
 
   const game = new Game();
   game.register(new TestSceneSystem());
+  game.register(new DynamicResolutionSystem());
+  game.register(new BookmarksSystem());
+  game.register(new FreeCameraSystem());
+  game.register(new StatsOverlaySystem());
+  game.register(new DebugGuiSystem());
+  game.register(new TestHookSystem());
   await game.start(canvas, loadingEl);
 }
 

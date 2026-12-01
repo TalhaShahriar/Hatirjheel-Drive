@@ -2,6 +2,7 @@ import * as THREE from 'three/webgpu';
 import { config } from './config';
 import { EventBus } from './events';
 import { createGameLoop, type GameLoop } from './loop';
+import { parseUrlParams } from './params';
 import type { GameContext, System } from './types';
 import { PhysicsWorld } from '../physics/world';
 import { createRenderer, type RendererContext } from '../render/renderer';
@@ -17,7 +18,8 @@ export class Game {
   }
 
   async start(canvas: HTMLCanvasElement, loadingEl: HTMLElement | null): Promise<void> {
-    this.rendererCtx = await createRenderer(canvas);
+    const params = parseUrlParams();
+    this.rendererCtx = await createRenderer(canvas, params.renderer);
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(
       config.render.fov,
@@ -37,7 +39,7 @@ export class Game {
       input: {},
       config,
       bus,
-      params: {},
+      params,
     };
     this.ctx = ctx;
 

@@ -3,42 +3,50 @@ Updated by the agent at the end of every step. Keep it short and factual.
 
 ## Done so far
 - Step 0.1: Project scaffold, core loop, `Game` lifecycle, `WebGPURenderer` (with WebGL2 fallback), Rapier WASM init, and spinning-cube test scene.
+- Step 0.2: URL parameters (`src/core/params.ts`), `window.__game` test hook (`src/debug/hook.ts`), stats overlay, `lil-gui` panel, F1 free camera, F5-F8/5-8 bookmarks, and dynamic resolution scaling.
 
 ## File map
 - `index.html` — `#game` full-window canvas and `#loading` overlay
 - `src/main.ts` — `RAPIER.init()`, `Game` bootstrap, error display in `#loading`
 - `src/core/config.ts` — mutable `config`, `qualityPresets`, `applyQualityPreset(name)`
-- `src/core/types.ts` — `GameContext`, `System`, placeholder `InputState` & `UrlParams`
+- `src/core/types.ts` — `GameContext`, `System`, placeholder `InputState`
+- `src/core/params.ts` — `parseUrlParams()` returning `UrlParams`
 - `src/core/events.ts` — typed `EventBus` (`on`, `off`, `emit`, `clear`)
 - `src/core/loop.ts` — fixed 60 Hz accumulator loop (`maxSubSteps: 5`, `MAX_FRAME_DT: 0.1`)
 - `src/core/game.ts` — `Game` system registry, `init`/`fixedUpdate`/`update` orchestration, resize/teardown
+- `src/core/dynamicResolution.ts` — `DynamicResolutionSystem` (2s FPS window, 2s cooldown, 0.5..preset max)
 - `src/physics/world.ts` — placeholder `PhysicsWorld` with `init()`
-- `src/render/renderer.ts` — `createRenderer(canvas)` using `THREE.WebGPURenderer`
+- `src/render/renderer.ts` — `createRenderer(canvas, preference)` using `THREE.WebGPURenderer`
 - `src/world/testScene.ts` — `TestSceneSystem` (200×200 m ground, sky gradient, directional light, spinning cube)
+- `src/debug/hook.ts` — `TestHookSystem` (`window.__game`)
+- `src/debug/stats.ts` — `StatsOverlaySystem` (`?debug=1` top-left monospace stats)
+- `src/debug/gui.ts` — `DebugGuiSystem` (`?debug=1` `lil-gui` panel + Copy config JSON)
+- `src/debug/freeCamera.ts` — `FreeCameraSystem` (`F1` toggle, WASD/QE/Shift + pointer lock)
+- `src/debug/bookmarks.ts` — `BookmarksSystem` + `registerBookmark(name, getPose)`
 
 ## Public APIs
+- `parseUrlParams(search?: string): UrlParams` (`debug`, `renderer`, `quality`, `cam`, `nopost`, `notraffic`, `smoke`) (`src/core/params.ts`)
+- `window.__game`: `{ ready, backend, errors, stats: { fps, frameMs, drawCalls, triangles, geometries, textures }, car: { speedKmh, position } }` (`src/debug/hook.ts`)
+- `registerBookmark(name: string, getPose: () => CameraPose): void` where `CameraPose = { position: [number, number, number]; target: [number, number, number] }` (`src/debug/bookmarks.ts`)
 - `config`, `qualityPresets`, `applyQualityPreset(name: QualityPresetName): void` (`src/core/config.ts`)
-- `EventBus` (`on`, `off`, `emit`, `clear`) (`src/core/events.ts`)
-- `Game.register(system: System): void`, `Game.start(canvas, loadingEl): Promise<void>`, `Game.dispose(): void` (`src/core/game.ts`)
-- `createGameLoop(callbacks: LoopCallbacks): GameLoop` (`src/core/loop.ts`)
-- `createRenderer(canvas: HTMLCanvasElement): Promise<RendererContext>` (`src/render/renderer.ts`)
-- `PhysicsWorld.init(): Promise<void>` (`src/physics/world.ts`)
-- `TestSceneSystem` (`src/world/testScene.ts`)
+- `EventBus`, `Game`, `createGameLoop`, `createRenderer`, `DynamicResolutionSystem`, `PhysicsWorld`, `TestSceneSystem`
 
 ## Config keys
 - `render`: `renderScale`, `maxPixelRatio`, `fov`, `near`, `far`
 - `quality`: `preset`, `shadows`, `post`
 - `physics`: `fixedStep`, `gravity`, `maxSubSteps`
 - `lighting`: `exposure`
-- `debug`: `showStats`
+- `debug`: `showStats`, `readyFrameCount`, `freeCamMoveSpeed`, `freeCamFastMultiplier`, `freeCamLookSensitivity`, `freeCamMaxPitchRad`
+- `dynamicResolution`: `minScale`, `step`, `lowFpsThreshold`, `highFpsThreshold`, `windowSeconds`, `cooldownSeconds`
 - `testScene`: `groundSize`, `groundColor`, `cubeSize`, `cubeColor`, `cubePos`, `cubeSpinRadPerSec`, `cameraPos`, `sunColor`, `sunIntensity`, `sunPos`, `ambientColor`, `ambientIntensity`, `skyTopColor`, `skyBottomColor`
 
 ## API notes (installed library versions and real names used)
 - `three`: `0.187.0` (`@types/three`: `0.187.0`), `vite`: `8.4.0`, `typescript`: `6.0.3`, `@dimforge/rapier3d-compat`: `0.21.0`, `lil-gui`: `0.21.0`, `@fontsource/noto-sans-bengali`: `5.3.0`.
-- `WebGPURenderer` (`three/webgpu`): `await renderer.init()` then synchronous `renderer.render(scene, camera)` (`renderAsync` is not in `0.187.0` typings). `renderer.dispose()` returns `Promise<void>`.
+- `WebGPURenderer` (`three/webgpu`): `await renderer.init()`, `forceWebGL: preference === 'webgl'`, synchronous `renderer.render(scene, camera)`, `renderer.dispose(): Promise<void>`.
+- `renderer.info`: `render.drawCalls`, `render.triangles`, `memory.geometries`, `memory.textures`.
 - Backend detection: `'isWebGPUBackend' in renderer.backend && renderer.backend.isWebGPUBackend === true`.
-- Vite 8 (Rolldown): `build.rollupOptions.output.manualChunks` must be a function `(id) => string | undefined`, not an object.
+- Vite 8 (Rolldown): `build.rollupOptions.output.manualChunks` must be a function `(id) => string | undefined`.
 
 ## Gotchas and deviations
-- `InputState` and `UrlParams` in `src/core/types.ts` are empty placeholder interfaces until `src/core/params.ts` (Step 0.2) and `src/core/input.ts` (Step 1.1) are created.
+- `InputState` in `src/core/types.ts` is `Record<string, never>` until Step 1.1 creates `src/core/input.ts`.
 - `npm run lint` uses `--no-error-on-unmatched-pattern` so `eslint src tools` passes while `tools/` has no JS/TS files yet.

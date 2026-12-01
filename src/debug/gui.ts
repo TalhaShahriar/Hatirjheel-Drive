@@ -1,0 +1,66 @@
+import GUI from 'lil-gui';
+import { applyQualityPreset, config, type QualityPresetName } from '../core/config';
+import type { GameContext, System } from '../core/types';
+
+/** Live config tuning panel via lil-gui, active when ?debug=1. */
+export class DebugGuiSystem implements System {
+  readonly name = 'debugGui';
+
+  private gui: GUI | null = null;
+
+  init(ctx: GameContext): void {
+    if (!ctx.params.debug) return;
+
+    const gui = new GUI({ title: 'Hatirjheel Debug' });
+    this.gui = gui;
+
+    const qualityFolder = gui.addFolder('Quality');
+    qualityFolder
+      .add(config.quality, 'preset', ['low', 'medium', 'high'])
+      .name('preset')
+      .onChange((value: QualityPresetName) => {
+        applyQualityPreset(value);
+        const pixelRatio =
+          Math.min(window.devicePixelRatio, config.render.maxPixelRatio) *
+          config.render.renderScale;
+        ctx.renderer.setPixelRatio(pixelRatio);
+        ctx.renderer.setSize(window.innerWidth, window.innerHeight, false);
+        ctx.bus.emit('qualityChanged', { preset: value });
+        for (const c of gui.controllersRecursive()) {
+          c.updateDisplay();
+        }
+      });
+    qualityFolder.add(config.quality, 'shadows');
+    qualityFolder.add(config.quality, 'post');
+
+    const renderFolder = gui.addFolder('Render');
+    renderFolder.add(config.render, 'renderScale', 0.5, 1.0, 0.1).onChange((scale: number) => {
+      const pixelRatio = Math.min(window.devicePixelRatio, config.render.maxPixelRatio) * scale;
+      ctx.renderer.setPixelRatio(pixelRatio);
+      ctx.renderer.setSize(window.innerWidth, window.innerHeight, false);
+    });
+    renderFolder.add(config.render, 'fov', 40, 100, 1).onChange((fov: number) => {
+      ctx.camera.fov = fov;
+      ctx.camera.updateProjectionMatrix();
+    });
+
+    const physicsFolder = gui.addFolder('Physics');
+    physicsFolder.add(config.physics, 'gravity', -20, -1, 0.1);
+    physicsFolder.add(config.physics, 'maxSubSteps', 1, 10, 1);
+
+    const lightingFolder = gui.addFolder('Lighting');
+    lightingFolder.add(config.lighting, 'exposure', 0.2, 3.0, 0.05);
+
+    const actions = {
+      copyConfigJson: (): void => {
+        void navigator.clipboard?.writeText(JSON.stringify(config, null, 2));
+      },
+    };
+    gui.add(actions, 'copyConfigJson').name('Copy config JSON');
+  }
+
+  dispose(): void {
+    this.gui?.destroy();
+    this.gui = null;
+  }
+}

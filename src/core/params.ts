@@ -1,0 +1,48 @@
+import { applyQualityPreset, type QualityPresetName } from './config';
+
+export type RendererPreference = 'auto' | 'webgl' | 'webgpu';
+
+export interface UrlParams {
+  debug: boolean;
+  renderer: RendererPreference;
+  quality: QualityPresetName | null;
+  cam: string | null;
+  nopost: boolean;
+  notraffic: boolean;
+  smoke: boolean;
+}
+
+function parseBool(raw: string | null): boolean {
+  return raw === '1' || raw === 'true';
+}
+
+function parseRenderer(raw: string | null): RendererPreference {
+  if (raw === 'webgl' || raw === 'webgpu') return raw;
+  return 'auto';
+}
+
+function parseQuality(raw: string | null): QualityPresetName | null {
+  if (raw === 'low' || raw === 'medium' || raw === 'high') return raw;
+  return null;
+}
+
+/** Parse window.location.search into validated UrlParams and apply quality preset if set. */
+export function parseUrlParams(search: string = window.location.search): UrlParams {
+  const sp = new URLSearchParams(search);
+  const camRaw = sp.get('cam');
+  const params: UrlParams = {
+    debug: parseBool(sp.get('debug')),
+    renderer: parseRenderer(sp.get('renderer')),
+    quality: parseQuality(sp.get('quality')),
+    cam: camRaw && camRaw.trim().length > 0 ? camRaw.trim() : null,
+    nopost: parseBool(sp.get('nopost')),
+    notraffic: parseBool(sp.get('notraffic')),
+    smoke: parseBool(sp.get('smoke')),
+  };
+
+  if (params.quality !== null) {
+    applyQualityPreset(params.quality);
+  }
+
+  return params;
+}

@@ -35,6 +35,19 @@ export const config = {
   },
   debug: {
     showStats: false,
+    readyFrameCount: 30,
+    freeCamMoveSpeed: 12,
+    freeCamFastMultiplier: 5,
+    freeCamLookSensitivity: 0.0022,
+    freeCamMaxPitchRad: 1.5,
+  },
+  dynamicResolution: {
+    minScale: 0.5,
+    step: 0.1,
+    lowFpsThreshold: 40,
+    highFpsThreshold: 58,
+    windowSeconds: 2,
+    cooldownSeconds: 2,
   },
   testScene: {
     groundSize: 200,
