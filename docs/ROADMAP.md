@@ -4,7 +4,7 @@ Mark [x] when done, [~] when in progress.
 ## Phase 0 Foundation
 - [x] 0.1 Scaffold
 - [x] 0.2 Debug tools and URL params
-- [ ] 0.3 Headless smoke test tool
+- [x] 0.3 Headless smoke test tool
 
 ## Phase 1 Driving on flat ground
 - [ ] 1.1 Physics world and placeholder car

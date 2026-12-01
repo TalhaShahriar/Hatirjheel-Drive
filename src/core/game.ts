@@ -19,6 +19,9 @@ export class Game {
 
   async start(canvas: HTMLCanvasElement, loadingEl: HTMLElement | null): Promise<void> {
     const params = parseUrlParams();
+    if (params.smoke) {
+      config.seed = 12345;
+    }
     this.rendererCtx = await createRenderer(canvas, params.renderer);
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(

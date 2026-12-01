@@ -1,5 +1,6 @@
 import { config } from '../core/config';
 import type { GameContext, System } from '../core/types';
+import { getBookmarkNames } from './bookmarks';
 
 export interface GameHookStats {
   fps: number;
@@ -14,6 +15,7 @@ export interface GameHook {
   ready: boolean;
   backend: string;
   errors: string[];
+  bookmarks: string[];
   stats: GameHookStats;
   car: {
     speedKmh: number;
@@ -41,6 +43,7 @@ export class TestHookSystem implements System {
     ready: false,
     backend: 'unknown',
     errors: [],
+    bookmarks: [],
     stats: {
       fps: 0,
       frameMs: 0,
@@ -63,6 +66,7 @@ export class TestHookSystem implements System {
       'isWebGPUBackend' in ctx.renderer.backend &&
       (ctx.renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend === true;
     this.hook.backend = isWebGPU ? 'WebGPU' : 'WebGL2';
+    this.hook.bookmarks = getBookmarkNames();
 
     window.__game = this.hook;
 

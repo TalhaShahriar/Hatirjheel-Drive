@@ -14,6 +14,11 @@ export function registerBookmark(name: string, getPose: () => CameraPose): void 
   registry.set(name, getPose);
 }
 
+/** Return all registered bookmark names. */
+export function getBookmarkNames(): string[] {
+  return Array.from(registry.keys());
+}
+
 registerBookmark('spawn', () => ({ position: [6, 4, 8], target: [0, 0, 0] }));
 registerBookmark('free', () => ({ position: [6, 4, 8], target: [0, 1, 0] }));
 

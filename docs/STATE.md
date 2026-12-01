@@ -4,6 +4,7 @@ Updated by the agent at the end of every step. Keep it short and factual.
 ## Done so far
 - Step 0.1: Project scaffold, core loop, `Game` lifecycle, `WebGPURenderer` (with WebGL2 fallback), Rapier WASM init, and spinning-cube test scene.
 - Step 0.2: URL parameters (`src/core/params.ts`), `window.__game` test hook (`src/debug/hook.ts`), stats overlay, `lil-gui` panel, F1 free camera, F5-F8/5-8 bookmarks, and dynamic resolution scaling.
+- Step 0.3: Headless Playwright + SwiftShader smoke test (`tools/smoke.mjs`), `npm run smoke`, `npm run smoke:all`, and seeded Mulberry32 PRNG (`src/core/rng.ts`).
 
 ## File map
 - `index.html` — `#game` full-window canvas and `#loading` overlay
@@ -22,6 +23,8 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - `src/debug/stats.ts` — `StatsOverlaySystem` (`?debug=1` top-left monospace stats)
 - `src/debug/gui.ts` — `DebugGuiSystem` (`?debug=1` `lil-gui` panel + Copy config JSON)
 - `src/debug/freeCamera.ts` — `FreeCameraSystem` (`F1` toggle, WASD/QE/Shift + pointer lock)
+- `src/core/rng.ts` — `makeRng(seed)` deterministic Mulberry32 PRNG
+- `tools/smoke.mjs` — headless Playwright + SwiftShader WebGL2 smoke runner (`docs/shots/<out>.png`, `docs/shots/latest.png`)
 - `src/debug/bookmarks.ts` — `BookmarksSystem` + `registerBookmark(name, getPose)`
 
 ## Public APIs
@@ -49,4 +52,5 @@ Updated by the agent at the end of every step. Keep it short and factual.
 
 ## Gotchas and deviations
 - `InputState` in `src/core/types.ts` is `Record<string, never>` until Step 1.1 creates `src/core/input.ts`.
-- `npm run lint` uses `--no-error-on-unmatched-pattern` so `eslint src tools` passes while `tools/` has no JS/TS files yet.
+- `npm run lint` uses `--no-error-on-unmatched-pattern` so `eslint src tools` passes while `tools/` had no JS/TS files yet.
+- **Smoke test (`npm run smoke` / `npm run smoke:all`):** Runs `npm run build` (skip with `--nobuild`), starts `vite preview --strictPort` on `--port=4173`, opens Chromium headless with SwiftShader WebGL2, waits for `window.__game.ready === true` (up to 120s), settles `--wait=3` s, saves `docs/shots/<out>.png` + `docs/shots/latest.png`, and prints one JSON line. Options: `--cam=spawn`, `--out=<cam>`, `--quality=low|medium|high`, `--wait=3`, `--width=1280`, `--height=720`, `--port=4173`, `--extra=QUERY`, `--nobuild`, `--all`. Note: FPS under SwiftShader is meaningless; check `drawCalls`, `triangles`, `errors`, and the screenshot.

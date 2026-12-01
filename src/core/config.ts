@@ -13,6 +13,7 @@ export const qualityPresets: Record<QualityPresetName, QualityPreset> = {
 };
 
 export const config = {
+  seed: 12345,
   render: {
     renderScale: 1,
     maxPixelRatio: 1,
