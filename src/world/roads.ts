@@ -1,6 +1,9 @@
 import type RAPIER from '@dimforge/rapier3d-compat';
 import * as THREE from 'three/webgpu';
+import { config } from '../core/config';
 import type { GameContext, System } from '../core/types';
+import { createRoadMaterials, type RoadMaterialSet } from '../render/materials/roadMaterial';
+import { buildRoadMarkings } from './laneMarkings';
 import {
   buildCurbRibbons,
   buildDiscGeometry,
@@ -104,14 +107,17 @@ interface ChunkBucket {
   roads: GeometryBuffers[];
   curbs: GeometryBuffers[];
   walkways: GeometryBuffers[];
+  whiteMarkings: GeometryBuffers[];
+  yellowMarkings: GeometryBuffers[];
 }
 
-/** Builds 250 m chunked road/curb/walkway meshes and Rapier trimesh colliders. */
+/** Builds 250 m chunked road/curb/walkway/marking meshes and Rapier trimesh colliders. */
 export class RoadsSystem implements System {
   readonly name = 'roads';
 
   private readonly worldData: WorldData;
   private ctx: GameContext | null = null;
+  private roadMaterials: RoadMaterialSet | null = null;
   private readonly geometries: THREE.BufferGeometry[] = [];
   private readonly materials: THREE.Material[] = [];
   private readonly colliders: RAPIER.Collider[] = [];
@@ -122,15 +128,15 @@ export class RoadsSystem implements System {
     activeLoopRoads = worldData.roads.filter((r) => r.loop);
   }
 
-  init(ctx: GameContext): void {
+  async init(ctx: GameContext): Promise<void> {
     this.ctx = ctx;
+    this.roadMaterials = await createRoadMaterials();
 
-    // Group roads into 250 m chunks and track 3-way+ intersections
     const chunks = new Map<string, ChunkBucket>();
     const getBucket = (key: string): ChunkBucket => {
       let b = chunks.get(key);
       if (!b) {
-        b = { roads: [], curbs: [], walkways: [] };
+        b = { roads: [], curbs: [], walkways: [], whiteMarkings: [], yellowMarkings: [] };
         chunks.set(key, b);
       }
       return b;
@@ -160,6 +166,10 @@ export class RoadsSystem implements System {
           camber: true,
         });
         if (buf.indices.length > 0) bucket.roads.push(buf);
+
+        const marks = buildRoadMarkings(road);
+        for (const w of marks.white) if (w.indices.length > 0) bucket.whiteMarkings.push(w);
+        for (const y of marks.yellow) if (y.indices.length > 0) bucket.yellowMarkings.push(y);
 
         if (road.loop) {
           const curbBuf = buildCurbRibbons(road.points, road.width, {
@@ -193,28 +203,21 @@ export class RoadsSystem implements System {
       }
     }
 
-    const roadMat = new THREE.MeshStandardMaterial({
-      color: 0x22262e,
-      roughness: 0.85,
+    const whiteMarkMat = new THREE.MeshStandardMaterial({
+      color: 0xd8dee9,
+      roughness: 0.4,
       polygonOffset: true,
-      polygonOffsetFactor: -1,
-      polygonOffsetUnits: -1,
+      polygonOffsetFactor: -3,
+      polygonOffsetUnits: -3,
     });
-    const curbMat = new THREE.MeshStandardMaterial({
-      color: 0x9aa4b2,
-      roughness: 0.75,
+    const yellowMarkMat = new THREE.MeshStandardMaterial({
+      color: 0xf4b942,
+      roughness: 0.4,
       polygonOffset: true,
-      polygonOffsetFactor: -2,
-      polygonOffsetUnits: -2,
+      polygonOffsetFactor: -3,
+      polygonOffsetUnits: -3,
     });
-    const walkwayMat = new THREE.MeshStandardMaterial({
-      color: 0x4b5563,
-      roughness: 0.9,
-      polygonOffset: true,
-      polygonOffsetFactor: -1,
-      polygonOffsetUnits: -1,
-    });
-    this.materials.push(roadMat, curbMat, walkwayMat);
+    this.materials.push(whiteMarkMat, yellowMarkMat);
 
     for (const bucket of chunks.values()) {
       const collisionParts: GeometryBuffers[] = [];
@@ -224,21 +227,31 @@ export class RoadsSystem implements System {
         collisionParts.push(merged);
         const geo = toThreeGeometry(merged);
         this.geometries.push(geo);
-        ctx.scene.add(new THREE.Mesh(geo, roadMat));
+        ctx.scene.add(new THREE.Mesh(geo, this.roadMaterials.road));
       }
       if (bucket.curbs.length > 0) {
         const merged = mergeBuffers(bucket.curbs);
         collisionParts.push(merged);
         const geo = toThreeGeometry(merged);
         this.geometries.push(geo);
-        ctx.scene.add(new THREE.Mesh(geo, curbMat));
+        ctx.scene.add(new THREE.Mesh(geo, this.roadMaterials.curb));
       }
       if (bucket.walkways.length > 0) {
         const merged = mergeBuffers(bucket.walkways);
         collisionParts.push(merged);
         const geo = toThreeGeometry(merged);
         this.geometries.push(geo);
-        ctx.scene.add(new THREE.Mesh(geo, walkwayMat));
+        ctx.scene.add(new THREE.Mesh(geo, this.roadMaterials.walkway));
+      }
+      if (bucket.whiteMarkings.length > 0) {
+        const geo = toThreeGeometry(mergeBuffers(bucket.whiteMarkings));
+        this.geometries.push(geo);
+        ctx.scene.add(new THREE.Mesh(geo, whiteMarkMat));
+      }
+      if (bucket.yellowMarkings.length > 0) {
+        const geo = toThreeGeometry(mergeBuffers(bucket.yellowMarkings));
+        this.geometries.push(geo);
+        ctx.scene.add(new THREE.Mesh(geo, yellowMarkMat));
       }
 
       if (collisionParts.length > 0) {
@@ -256,7 +269,12 @@ export class RoadsSystem implements System {
     }
   }
 
+  update(): void {
+    this.roadMaterials?.updateWetness(config.lighting.wetness);
+  }
+
   dispose(): void {
+    this.roadMaterials?.dispose();
     for (const g of this.geometries) g.dispose();
     for (const m of this.materials) m.dispose();
     for (const c of this.colliders) this.ctx?.physics.remove(c);

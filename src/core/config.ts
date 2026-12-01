@@ -167,6 +167,7 @@ export const config = {
   },
   lighting: {
     exposure: 0.95,
+    wetness: 0.7,
     toneMapping: 'agx' as 'agx' | 'aces',
     environmentIntensity: 0.6,
     skyZenithColor: 0x05070f,

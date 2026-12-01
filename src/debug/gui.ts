@@ -70,6 +70,7 @@ export class DebugGuiSystem implements System {
 
     const lightingFolder = gui.addFolder('Lighting');
     lightingFolder.add(config.lighting, 'exposure', 0.2, 3.0, 0.05);
+    lightingFolder.add(config.lighting, 'wetness', 0, 1, 0.05);
 
     const actions = {
       copyConfigJson: (): void => {

@@ -8,6 +8,9 @@ Derived world geometry in `public/data/world.json` is generated from OpenStreetM
 
 ## Textures and HDRIs
 - Blaubeuren Night 1k HDRI — Andreas Mischok (CC0, https://polyhaven.com/a/blaubeuren_night)
+- Asphalt 02 1k PBR — Rob Tuytel (CC0, https://polyhaven.com/a/asphalt_02)
+- Brick Pavement 1k PBR — Charlotte Baglioni (CC0, https://polyhaven.com/a/brick_pavement)
+- Brushed Concrete 1k PBR — Dario Barresi & Dimitrios Savva (CC0, https://polyhaven.com/a/brushed_concrete)
 
 ## Audio
 

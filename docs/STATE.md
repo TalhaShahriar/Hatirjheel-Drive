@@ -14,6 +14,7 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - Step 2.4: `LakeSystem` (`src/world/lake.ts` with `shoreDist` & embankment), hole-cut `GroundSystem` + chunked ground trimeshes + boundary walls (`src/world/ground.ts`), walkway end-ramps, `RespawnSystem` (`src/vehicle/respawn.ts`) with 1 s fade + `?lakeTest=1`.
 - Step 3.1: Asset optimization (`tools/assets/optimize.mjs`), license checker (`tools/assets/check-licenses.mjs` wired to `prebuild`), Basis transcoder copy (`tools/assets/copy-basis.mjs` wired to `postinstall`), and `src/render/loaders.ts` (`loadGLTF`, `loadTexture`, `disposeCached`).
 - Step 3.2: Night mood (`src/render/environment.ts` TSL sky dome + stars, Poly Haven `blaubeuren_night_1k.hdr` IBL, texel-snapped moon shadow, `exponentialHeightFogFactor`; `src/render/post.ts` `RenderPipeline` with bloom, speed radial blur, color grade, vignette, FXAA; `compileAsync`).
+- Step 3.3: Poly Haven CC0 PBR sets (`asphalt_02`, `brick_pavement`, `brushed_concrete` -> ORM + WebP), TSL wet asphalt / painted curb / paving materials (`src/render/materials/roadMaterial.ts`), lane markings (`src/world/laneMarkings.ts`), and `config.lighting.wetness` (`0.7`) in debug GUI.
 
 ## File map
 - `index.html` — `#game` full-window canvas and `#loading` overlay
@@ -59,6 +60,8 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - `src/render/loaders.ts` — `initLoaders`, `loadGLTF`, `loadTexture`, `disposeCached` (Meshopt + KTX2 + loading bar progress)
 - `src/render/environment.ts` — `EnvironmentSystem` (TSL sky dome + stars, `RGBELoader` HDRI env, moon shadow, height fog)
 - `src/render/post.ts` — `PostSystem` (`RenderPipeline`: bloom, `radialBlur`, color grade, vignette, `fxaa`, disabled on `low`/`nopost=1`)
+- `src/render/materials/roadMaterial.ts` — `createRoadMaterials()` (`RoadMaterialSet`: TSL wet asphalt + puddle noise + clearcoat, 1.5 m red/white curb, 0.6 m paving walkway)
+- `src/world/laneMarkings.ts` — `buildRoadMarkings(road)` (edge white, dashed lane dividers, yellow median)
 - `tools/assets/optimize.mjs` — dedup/prune/weld/simplify/resample/resize/WebP-or-KTX2/meshopt GLB pipeline (`npm run assets:optimize`)
 - `tools/assets/check-licenses.mjs` — verifies `assets-src` and `public/assets` against `assets.csv` (`npm run assets:check`, `prebuild`)
 - `tools/assets/copy-basis.mjs` — copies `basis_transcoder.{js,wasm}` into `public/basis/` (`postinstall`)
@@ -95,7 +98,7 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - `obstacles`: `count`, `minSize`, `maxSize`, `minDist`, `maxDist`, `color`
 - `camera`: `chaseDist`, `chaseHeight`, `chaseLookAhead`, `chaseLookHeight`, `farChaseDist`, `farChaseHeight`, `hoodOffset`, `hoodLookAhead`, `springStiffness`, `springDamping`, `velBlendMinKmh`, `velBlendMaxKmh`, `velBlendMaxWeight`, `dirSmoothRate`, `fovMin`, `fovMax`, `fovMaxSpeedKmh`, `fovSmoothRate`, `shakeBaseAmp`, `shakeSpeedAmp`, `impactMaxAmp`, `impactDecaySeconds`, `minGroundClearance`
 - `hud`: `idleRpm`, `redlineRpm`, `shiftPointsKmh`
-- `lighting`: `exposure` (`0.95`), `toneMapping` (`'agx'`), `environmentIntensity` (`0.6`), `skyZenithColor` (`0x05070f`), `skyMidColor` (`0x0e1d40`), `skyHorizonColor` (`0xff8a3d`), `skyHorizonDeg` (`8`), `skyHorizonStrength` (`0.42`), `starMinElevDeg` (`25`), `starIntensity` (`0.4`), `moonColor` (`0x8fb2ff`), `moonIntensity` (`0.48`), `moonAzimuthDeg` (`215`), `moonElevationDeg` (`35`), `moonShadowSize` (`1024`), `moonShadowExtent` (`150`), `fogColor` (`0x261e2e`), `fogDensity` (`0.0009`), `fogScaleHeight` (`45`)
+- `lighting`: `exposure` (`0.95`), `wetness` (`0.7`), `toneMapping` (`'agx'`), `environmentIntensity` (`0.6`), `skyZenithColor` (`0x05070f`), `skyMidColor` (`0x0e1d40`), `skyHorizonColor` (`0xff8a3d`), `skyHorizonDeg` (`8`), `skyHorizonStrength` (`0.42`), `starMinElevDeg` (`25`), `starIntensity` (`0.4`), `moonColor` (`0x8fb2ff`), `moonIntensity` (`0.48`), `moonAzimuthDeg` (`215`), `moonElevationDeg` (`35`), `moonShadowSize` (`1024`), `moonShadowExtent` (`150`), `fogColor` (`0x261e2e`), `fogDensity` (`0.0009`), `fogScaleHeight` (`45`)
 - `post`: `bloomThreshold` (`0.9`), `bloomStrength` (`0.9`), `bloomRadius` (`0.6`), `vignetteStrength` (`0.35`), `shadowBlueLift` (`0.04`), `highlightWarmth` (`0.03`), `radialBlurStartKmh` (`150`), `radialBlurMaxKmh` (`280`), `radialBlurMaxStrength` (`0.3`)
 - `debug`: `showStats`, `readyFrameCount`, `freeCamMoveSpeed`, `freeCamFastMultiplier`, `freeCamLookSensitivity`, `freeCamMaxPitchRad`
 - `dynamicResolution`: `minScale`, `step`, `lowFpsThreshold`, `highFpsThreshold`, `windowSeconds`, `cooldownSeconds`
