@@ -9,6 +9,7 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - Step 1.2: `ChaseCameraSystem` (`src/render/chaseCamera.ts`), `drivetrainDisplay` (`src/vehicle/drivetrainDisplay.ts`), `HudSystem` (`src/ui/hud.ts`, `src/ui/hud.css`), `carImpact` event, and Noto Sans Bengali 400/700.
 - Step 1.3: Arcade `HandlingController` (`src/vehicle/handling.ts`), `grip`/`drift` presets, `GamepadReader` (`src/core/gamepad.ts`), `TestTrackSystem` (`src/world/testTrack.ts`), and `?handlingtest=1` (`src/debug/handlingTest.ts`). Measured: `0-100 km/h` = `3.62 s`, top speed = `268.6 km/h`.
 - Step 2.1: OSM fetcher (`tools/osm/fetch.mjs`, `npm run data:fetch`) downloaded Hatirjheel features to gitignored `data/raw/hatirjheel.osm.json` and `data/raw/bbox.json`.
+- Step 2.2: OSM processor (`tools/osm/process.mjs`, `validate.mjs`, `preview.mjs`, `publish.mjs`) generated `data/processed/world.json` and `public/data/world.json` (8 lakes, 1533 roads, 166 loop polylines, 25820.94 m loop length, 23906 buildings, 12 lamps, 220 trees) and `docs/shots/preview.png`.
 
 ## File map
 - `index.html` — `#game` full-window canvas and `#loading` overlay
@@ -37,6 +38,10 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - `src/core/rng.ts` — `makeRng(seed)` deterministic Mulberry32 PRNG
 - `tools/smoke.mjs` — headless Playwright + SwiftShader WebGL2 smoke runner (`docs/shots/<out>.png`, `docs/shots/latest.png`)
 - `tools/osm/fetch.mjs` — Overpass 2-stage OSM fetcher (`npm run data:fetch`) writing gitignored `data/raw/`
+- `tools/osm/process.mjs` — projects, merges, simplifies (0.5 m), resamples (2 m), and detects loop -> `data/processed/world.json`
+- `tools/osm/validate.mjs` — schema validator for `data/processed/world.json`
+- `tools/osm/preview.mjs` — renders `data/processed/preview.svg` and `docs/shots/preview.png` (1600×1600)
+- `tools/osm/publish.mjs` — copies `data/processed/world.json` to `public/data/world.json`
 - `src/debug/bookmarks.ts` — `BookmarksSystem` + `registerBookmark(name, getPose)`
 
 ## Public APIs
@@ -88,3 +93,4 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - `npm run lint` uses `--no-error-on-unmatched-pattern` so `eslint src tools` passes while `tools/` had no JS/TS files yet.
 - **Smoke test (`npm run smoke` / `npm run smoke:all`):** Runs `npm run build` (skip with `--nobuild`), starts `vite preview --strictPort` on `--port=4173`, opens Chromium headless with SwiftShader WebGL2, waits for `window.__game.ready === true` (up to 120s), settles `--wait=3` s, saves `docs/shots/<out>.png` + `docs/shots/latest.png`, and prints one JSON line. Options: `--cam=spawn`, `--out=<cam>`, `--quality=low|medium|high`, `--wait=3`, `--width=1280`, `--height=720`, `--port=4173`, `--extra=QUERY`, `--nobuild`, `--all`. Note: FPS under SwiftShader is meaningless; check `drawCalls`, `triangles`, `errors`, and the screenshot.
 - **OSM fetch (`npm run data:fetch`):** Fetches Hatirjheel lake bbox + 250 m margin (`south: 23.745401, west: 90.391901, north: 23.776677, east: 90.42537`) from Overpass API with 4-attempt backoff + kumi mirror fallback; writes `data/raw/hatirjheel.osm.json` and `data/raw/bbox.json`.
+- **World data (`npm run data:process` / `data:preview` / `data:publish`):** Continuous red loop around the main Hatirjheel lake (`25820.94 m` across `166` loop polylines, including parallel service lanes and cross-bridges; no <40 m gaps on the main loop). Southwest narrow tail past the southwest bridge is orange non-loop.

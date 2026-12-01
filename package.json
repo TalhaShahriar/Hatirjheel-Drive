@@ -12,7 +12,10 @@
     "format": "prettier --write .",
     "smoke": "node tools/smoke.mjs",
     "smoke:all": "node tools/smoke.mjs --all",
-    "data:fetch": "node tools/osm/fetch.mjs"
+    "data:fetch": "node tools/osm/fetch.mjs",
+    "data:process": "node tools/osm/process.mjs",
+    "data:preview": "node tools/osm/preview.mjs",
+    "data:publish": "node tools/osm/publish.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",
