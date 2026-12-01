@@ -3,6 +3,7 @@ export interface RibbonOptions {
   bridge?: boolean;
   layer?: number;
   camber?: boolean;
+  rampEnds?: boolean;
 }
 
 export interface GeometryBuffers {
@@ -139,6 +140,12 @@ function computeBridgeHeights(pts: readonly [number, number][], options: RibbonO
   const totalLen = dists[dists.length - 1] ?? 0;
 
   if (!options.bridge || totalLen < 1) {
+    if (options.rampEnds && totalLen >= 2) {
+      return dists.map((s) => {
+        const ramp = Math.min(1, s / 1) * Math.min(1, (totalLen - s) / 1);
+        return 0.02 + (baseY - 0.02) * ramp;
+      });
+    }
     return dists.map(() => baseY);
   }
 

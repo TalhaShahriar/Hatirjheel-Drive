@@ -78,6 +78,10 @@ export class HudSystem implements System {
     cluster.append(topRow, labelRow, rpmTrack);
     root.appendChild(cluster);
 
+    const fadeEl = document.createElement('div');
+    fadeEl.id = 'hud-fade';
+    root.appendChild(fadeEl);
+
     if (ctx.params.debug) {
       const fpsEl = document.createElement('div');
       fpsEl.id = 'hud-fps';

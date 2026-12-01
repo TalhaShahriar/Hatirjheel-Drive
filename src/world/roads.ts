@@ -126,7 +126,7 @@ export class RoadsSystem implements System {
   init(ctx: GameContext): void {
     this.ctx = ctx;
 
-    // Sky gradient + lights + world-sized ground plane
+    // Sky gradient + lights (ground is owned by GroundSystem)
     const t = config.testScene;
     const skyCanvas = document.createElement('canvas');
     skyCanvas.width = 2;
@@ -147,29 +147,6 @@ export class RoadsSystem implements System {
     const sun = new THREE.DirectionalLight(t.sunColor, t.sunIntensity);
     sun.position.set(...t.sunPos);
     ctx.scene.add(sun);
-
-    let minX = Infinity;
-    let minZ = Infinity;
-    let maxX = -Infinity;
-    let maxZ = -Infinity;
-    for (const r of this.worldData.roads) {
-      for (const p of r.points) {
-        if (p[0] < minX) minX = p[0];
-        if (p[1] < minZ) minZ = p[1];
-        if (p[0] > maxX) maxX = p[0];
-        if (p[1] > maxZ) maxZ = p[1];
-      }
-    }
-    const groundW = Math.max(1000, maxX - minX + 600);
-    const groundD = Math.max(1000, maxZ - minZ + 600);
-    const groundGeo = new THREE.PlaneGeometry(groundW, groundD);
-    const groundMat = new THREE.MeshStandardMaterial({ color: 0x243028, roughness: 0.95 });
-    const groundMesh = new THREE.Mesh(groundGeo, groundMat);
-    groundMesh.rotation.x = -Math.PI / 2;
-    groundMesh.position.set((minX + maxX) * 0.5, -0.05, (minZ + maxZ) * 0.5);
-    ctx.scene.add(groundMesh);
-    this.geometries.push(groundGeo);
-    this.materials.push(groundMat);
 
     // Group roads into 250 m chunks and track 3-way+ intersections
     const chunks = new Map<string, ChunkBucket>();
@@ -195,6 +172,7 @@ export class RoadsSystem implements System {
           bridge: road.bridge,
           layer: road.layer,
           camber: false,
+          rampEnds: true,
         });
         if (buf.indices.length > 0) bucket.walkways.push(buf);
       } else {
@@ -238,9 +216,27 @@ export class RoadsSystem implements System {
       }
     }
 
-    const roadMat = new THREE.MeshStandardMaterial({ color: 0x22262e, roughness: 0.85 });
-    const curbMat = new THREE.MeshStandardMaterial({ color: 0x9aa4b2, roughness: 0.75 });
-    const walkwayMat = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.9 });
+    const roadMat = new THREE.MeshStandardMaterial({
+      color: 0x22262e,
+      roughness: 0.85,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
+    });
+    const curbMat = new THREE.MeshStandardMaterial({
+      color: 0x9aa4b2,
+      roughness: 0.75,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+    });
+    const walkwayMat = new THREE.MeshStandardMaterial({
+      color: 0x4b5563,
+      roughness: 0.9,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
+    });
     this.materials.push(roadMat, curbMat, walkwayMat);
 
     for (const bucket of chunks.values()) {

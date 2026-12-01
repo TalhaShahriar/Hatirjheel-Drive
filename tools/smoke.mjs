@@ -105,6 +105,7 @@ async function runCam(browser, baseUrl, opts, cam, outName) {
           textures: g?.stats.textures ?? 0,
         },
         speedKmh: g?.car.speedKmh ?? 0,
+        carPos: g?.car.position ?? [0, 0, 0],
         handling: g?.handling,
         errors: g?.errors ?? ['missing window.__game'],
       };

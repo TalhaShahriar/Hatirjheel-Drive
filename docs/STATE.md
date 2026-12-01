@@ -11,6 +11,7 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - Step 2.1: OSM fetcher (`tools/osm/fetch.mjs`, `npm run data:fetch`) downloaded Hatirjheel features to gitignored `data/raw/hatirjheel.osm.json` and `data/raw/bbox.json`.
 - Step 2.2: OSM processor (`tools/osm/process.mjs`, `validate.mjs`, `preview.mjs`, `publish.mjs`) generated `data/processed/world.json` and `public/data/world.json` (8 lakes, 1533 roads, 166 loop polylines, 25820.94 m loop length, 23906 buildings, 12 lamps, 220 trees) and `docs/shots/preview.png`.
 - Step 2.3: Real Hatirjheel road network (`src/world/worldData.ts`, `roadGeometry.ts`, `roads.ts`), 250 m chunked meshes + welded Rapier trimesh colliders, loop spawn & `R` nearest-loop reset, `MinimapSystem` (`src/ui/minimap.ts`), and `lake`/`bridge`/`street` bookmarks.
+- Step 2.4: `LakeSystem` (`src/world/lake.ts` with `shoreDist` & embankment), hole-cut `GroundSystem` + chunked ground trimeshes + boundary walls (`src/world/ground.ts`), walkway end-ramps, `RespawnSystem` (`src/vehicle/respawn.ts`) with 1 s fade + `?lakeTest=1`.
 
 ## File map
 - `index.html` — `#game` full-window canvas and `#loading` overlay
@@ -31,6 +32,9 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - `src/debug/handlingTest.ts` — `HandlingTestSystem` (`?handlingtest=1` headless 0-100 & top speed benchmark)
 - `src/world/worldData.ts` — `loadWorldData()` + `WorldData` schema types
 - `src/world/roadGeometry.ts` — `buildRibbon`, `buildCurbRibbons`, `buildDiscGeometry`, `mergeBuffers`, `weldVertices`
+- `src/world/ground.ts` — `GroundSystem` (hole-cut ground, chunked trimeshes, 20 m boundary walls), `getWorldBounds`
+- `src/world/lake.ts` — `LakeSystem` (subdivided lake polygons with `shoreDist`, sloped 4 m embankment + trimesh)
+- `src/vehicle/respawn.ts` — `RespawnSystem` (water/bounds/flipped+stopped auto-respawn with 1 s fade, `?lakeTest=1`)
 - `src/world/roads.ts` — `RoadsSystem` (250 m chunks, merged road/curb/walkway meshes, intersections, trimeshes), `nearestLoopPoint`
 - `src/ui/minimap.ts` — `MinimapSystem` (1024×1024 offscreen map + 180×180 rotated 450 m viewport)
 - `src/world/testTrack.ts` — `TestTrackSystem` (now behind `/?testtrack=1`)
@@ -65,7 +69,7 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - `buildRibbon(points, width, options)`, `buildCurbRibbons`, `buildDiscGeometry`, `weldVertices` (`src/world/roadGeometry.ts`)
 - `nearestLoopPoint(x, z): LoopPose`, `getLoopPointAtFraction(f): LoopPose`, `getFirstLoopBridgePose(): LoopPose | null` (`src/world/roads.ts`); chunk keys `${Math.floor(x / 250)},${Math.floor(z / 250)}`
 - `MinimapSystem(worldData, getTelemetry)` (`src/ui/minimap.ts`)
-- `parseUrlParams(search?: string): UrlParams` (`debug`, `renderer`, `quality`, `carpreset`, `cam`, `nopost`, `notraffic`, `smoke`, `autodrive`, `handlingtest`, `testtrack`) (`src/core/params.ts`)
+- `parseUrlParams(search?: string): UrlParams` (`debug`, `renderer`, `quality`, `carpreset`, `cam`, `nopost`, `notraffic`, `smoke`, `autodrive`, `handlingtest`, `testtrack`, `lakeTest`) (`src/core/params.ts`)
 - `applyCarPreset(name: 'grip' | 'drift'): void`, `carPresets` (`src/core/config.ts`)
 - `HandlingController`, `evaluateEngineForce(speedKmh): number` (`src/vehicle/handling.ts`)
 - `GamepadReader.read(): GamepadSample` (`src/core/gamepad.ts`)

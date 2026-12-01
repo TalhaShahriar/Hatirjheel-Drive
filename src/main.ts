@@ -17,14 +17,18 @@ import {
 } from './debug';
 import { ChaseCameraSystem } from './render/chaseCamera';
 import { HudSystem, MinimapSystem } from './ui';
-import { VehicleSystem } from './vehicle';
+import { RespawnSystem, VehicleSystem } from './vehicle';
 import {
   getFirstLoopBridgePose,
   getLoopPointAtFraction,
+  getWorldBounds,
+  GroundSystem,
+  LakeSystem,
   loadWorldData,
   RoadsSystem,
   TestSceneSystem,
   TestTrackSystem,
+  type WorldBounds,
 } from './world';
 
 async function bootstrap(): Promise<void> {
@@ -50,6 +54,9 @@ async function bootstrap(): Promise<void> {
   game.register(vehicle);
 
   let worldData: Awaited<ReturnType<typeof loadWorldData>> | null = null;
+  let bounds: WorldBounds | null = null;
+  let lakeTestPos: readonly [number, number] | null = null;
+
   if (params.testtrack) {
     game.register(new TestSceneSystem());
     game.register(new TestTrackSystem());
@@ -57,7 +64,11 @@ async function bootstrap(): Promise<void> {
     worldData = await loadWorldData();
     config.car.spawnPos = [worldData.loop.spawn.x, 1, worldData.loop.spawn.z];
     config.car.spawnHeadingRad = worldData.loop.spawn.headingRad;
+    bounds = getWorldBounds(worldData);
+    lakeTestPos = [0, 0]; // Origin is main lake centroid
 
+    game.register(new GroundSystem(worldData));
+    game.register(new LakeSystem(worldData));
     game.register(new RoadsSystem(worldData));
 
     registerBookmark('lake', () => {
@@ -84,6 +95,7 @@ async function bootstrap(): Promise<void> {
     });
   }
 
+  game.register(new RespawnSystem(vehicle, bounds, lakeTestPos));
   game.register(new HandlingTestSystem(vehicle));
   game.register(chaseCam);
   game.register(hud);

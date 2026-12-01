@@ -101,6 +101,16 @@ export class VehicleSystem implements System {
     this.resetCar(true);
   }
 
+  teleportTo(x: number, y: number, z: number): void {
+    if (!this.chassisBody) return;
+    this.chassisBody.setTranslation({ x, y, z }, true);
+    this.chassisBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
+    this.chassisBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+    this.prevPos.set(x, y, z);
+    this.currPos.set(x, y, z);
+    this.interpPos.set(x, y, z);
+  }
+
   resetCar(toSpawn = false): void {
     if (!this.chassisBody) return;
     let x = config.car.spawnPos[0];

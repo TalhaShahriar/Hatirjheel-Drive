@@ -98,3 +98,17 @@
   font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
 }
+
+#hud-fade {
+  position: fixed;
+  inset: 0;
+  background: #000000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1s ease;
+  z-index: 15;
+}
+
+#hud-fade.active {
+  opacity: 1;
+}

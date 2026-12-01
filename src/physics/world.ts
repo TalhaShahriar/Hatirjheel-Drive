@@ -95,6 +95,17 @@ export class PhysicsWorld implements System {
     }
   }
 
+  removeGroundCuboid(): void {
+    if (this.groundCollider) {
+      this.remove(this.groundCollider);
+      this.groundCollider = null;
+    }
+    if (this.groundBody) {
+      this.remove(this.groundBody);
+      this.groundBody = null;
+    }
+  }
+
   dispose(): void {
     if (this.groundCollider) {
       this.remove(this.groundCollider);

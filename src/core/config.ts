@@ -110,6 +110,23 @@ export const config = {
     coneCount: 10,
     segments: 240,
   },
+  world: {
+    lakeY: -1.2,
+    groundY: -0.05,
+    embankmentWidth: 4,
+    embankmentRoadSkipDist: 3,
+    boundaryMargin: 150,
+    boundaryHeight: 20,
+    boundaryThickness: 10,
+    lakeSubdivMaxEdge: 40,
+    shoreDistCap: 30,
+  },
+  respawn: {
+    waterY: -1.0,
+    fadeSeconds: 1.0,
+    flippedStopSeconds: 5.0,
+    flippedDotThreshold: 0.2,
+  },
   camera: {
     chaseDist: 6.5,
     chaseHeight: 2.2,
