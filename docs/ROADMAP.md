@@ -7,7 +7,7 @@ Mark [x] when done, [~] when in progress.
 - [x] 0.3 Headless smoke test tool
 
 ## Phase 1 Driving on flat ground
-- [ ] 1.1 Physics world and placeholder car
+- [x] 1.1 Physics world and placeholder car
 - [ ] 1.2 Chase camera and HUD
 - [ ] 1.3 Handling tuning and test track (tag v0.1)
 

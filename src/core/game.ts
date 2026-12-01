@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { config } from './config';
 import { EventBus } from './events';
+import { InputState } from './input';
 import { createGameLoop, type GameLoop } from './loop';
 import { parseUrlParams } from './params';
 import type { GameContext, System } from './types';
@@ -30,8 +31,10 @@ export class Game {
       config.render.near,
       config.render.far,
     );
+    const input = new InputState();
+    input.init();
     const physics = new PhysicsWorld();
-    await physics.init();
+    physics.init();
     const bus = new EventBus();
 
     const ctx: GameContext = {
@@ -39,7 +42,7 @@ export class Game {
       scene,
       camera,
       physics,
-      input: {},
+      input,
       config,
       bus,
       params,
@@ -62,9 +65,11 @@ export class Game {
 
     this.loop = createGameLoop({
       fixedUpdate: (dt: number) => {
+        input.fixedUpdate(dt);
         for (const system of this.systems) {
           system.fixedUpdate?.(dt);
         }
+        physics.fixedUpdate(dt);
       },
       update: (dt: number, alpha: number) => {
         for (const system of this.systems) {
@@ -94,6 +99,8 @@ export class Game {
     for (let i = this.systems.length - 1; i >= 0; i -= 1) {
       this.systems[i]?.dispose?.();
     }
+    this.ctx?.input.dispose();
+    this.ctx?.physics.dispose();
     this.ctx?.bus.clear();
     void this.rendererCtx?.dispose();
   }

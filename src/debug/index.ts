@@ -1,3 +1,4 @@
+export * from './autodrive';
 export * from './bookmarks';
 export * from './freeCamera';
 export * from './gui';

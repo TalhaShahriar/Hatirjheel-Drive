@@ -10,6 +10,7 @@ export interface UrlParams {
   nopost: boolean;
   notraffic: boolean;
   smoke: boolean;
+  autodrive: boolean;
 }
 
 function parseBool(raw: string | null): boolean {
@@ -38,6 +39,7 @@ export function parseUrlParams(search: string = window.location.search): UrlPara
     nopost: parseBool(sp.get('nopost')),
     notraffic: parseBool(sp.get('notraffic')),
     smoke: parseBool(sp.get('smoke')),
+    autodrive: parseBool(sp.get('autodrive')),
   };
 
   if (params.quality !== null) {

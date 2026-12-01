@@ -5,6 +5,7 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - Step 0.1: Project scaffold, core loop, `Game` lifecycle, `WebGPURenderer` (with WebGL2 fallback), Rapier WASM init, and spinning-cube test scene.
 - Step 0.2: URL parameters (`src/core/params.ts`), `window.__game` test hook (`src/debug/hook.ts`), stats overlay, `lil-gui` panel, F1 free camera, F5-F8/5-8 bookmarks, and dynamic resolution scaling.
 - Step 0.3: Headless Playwright + SwiftShader smoke test (`tools/smoke.mjs`), `npm run smoke`, `npm run smoke:all`, and seeded Mulberry32 PRNG (`src/core/rng.ts`).
+- Step 1.1: `PhysicsWorld` (`src/physics/world.ts`), smoothed `InputState` (`src/core/input.ts`), placeholder supercar + Rapier `DynamicRayCastVehicleController` (`src/vehicle/`), 30 seeded obstacle boxes (`src/world/testScene.ts`), and `?autodrive=1` (`src/debug/autodrive.ts`).
 
 ## File map
 - `index.html` — `#game` full-window canvas and `#loading` overlay
@@ -16,9 +17,12 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - `src/core/loop.ts` — fixed 60 Hz accumulator loop (`maxSubSteps: 5`, `MAX_FRAME_DT: 0.1`)
 - `src/core/game.ts` — `Game` system registry, `init`/`fixedUpdate`/`update` orchestration, resize/teardown
 - `src/core/dynamicResolution.ts` — `DynamicResolutionSystem` (2s FPS window, 2s cooldown, 0.5..preset max)
-- `src/physics/world.ts` — placeholder `PhysicsWorld` with `init()`
-- `src/render/renderer.ts` — `createRenderer(canvas, preference)` using `THREE.WebGPURenderer`
-- `src/world/testScene.ts` — `TestSceneSystem` (200×200 m ground, sky gradient, directional light, spinning cube)
+- `src/core/input.ts` — `InputState` smoothed keyboard axes (`throttle`, `brake`, `steer`, `handbrake`, `reset`, `cycleCamera`)
+- `src/physics/world.ts` — `PhysicsWorld` wrapping `RAPIER.World` + ground cuboid (`top y = -0.05`)
+- `src/vehicle/carBody.ts` — `buildPlaceholderCarMesh()` (`CarVisual`)
+- `src/vehicle/vehicle.ts` — `VehicleSystem` (`DynamicRayCastVehicleController`, interpolation, follow camera)
+- `src/debug/autodrive.ts` — `AutodriveSystem` (`?autodrive=1` holds full throttle for 3 s)
+- `src/world/testScene.ts` — ground plane, sky gradient, lighting, and 30 seeded static obstacle boxes
 - `src/debug/hook.ts` — `TestHookSystem` (`window.__game`)
 - `src/debug/stats.ts` — `StatsOverlaySystem` (`?debug=1` top-left monospace stats)
 - `src/debug/gui.ts` — `DebugGuiSystem` (`?debug=1` `lil-gui` panel + Copy config JSON)
@@ -28,7 +32,11 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - `src/debug/bookmarks.ts` — `BookmarksSystem` + `registerBookmark(name, getPose)`
 
 ## Public APIs
-- `parseUrlParams(search?: string): UrlParams` (`debug`, `renderer`, `quality`, `cam`, `nopost`, `notraffic`, `smoke`) (`src/core/params.ts`)
+- `src/render/renderer.ts` — `createRenderer(canvas, preference)` using `THREE.WebGPURenderer`
+- `PhysicsWorld`: `step(dt)`, `createStaticCuboid(halfExtents, position)`, `createStaticTrimesh(vertices, indices)`, `createDynamicBody(spec)`, `remove(target)` (`src/physics/world.ts`)
+- `InputState`: `throttle`, `brake`, `steer`, `handbrake`, `consumeReset()`, `consumeCycleCamera()`, `setAutodriveThrottle(active)` (`src/core/input.ts`)
+- `VehicleSystem`: `constructor(isFreeCamActive?: () => boolean)`, `init`, `fixedUpdate`, `update`, `dispose` (`src/vehicle/vehicle.ts`)
+- `parseUrlParams(search?: string): UrlParams` (`debug`, `renderer`, `quality`, `cam`, `nopost`, `notraffic`, `smoke`, `autodrive`) (`src/core/params.ts`)
 - `window.__game`: `{ ready, backend, errors, stats: { fps, frameMs, drawCalls, triangles, geometries, textures }, car: { speedKmh, position } }` (`src/debug/hook.ts`)
 - `registerBookmark(name: string, getPose: () => CameraPose): void` where `CameraPose = { position: [number, number, number]; target: [number, number, number] }` (`src/debug/bookmarks.ts`)
 - `config`, `qualityPresets`, `applyQualityPreset(name: QualityPresetName): void` (`src/core/config.ts`)
@@ -38,6 +46,9 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - `render`: `renderScale`, `maxPixelRatio`, `fov`, `near`, `far`
 - `quality`: `preset`, `shadows`, `post`
 - `physics`: `fixedStep`, `gravity`, `maxSubSteps`
+- `input`: `steerRate`, `steerReturnRate`, `throttleRate`, `brakeRate`
+- `car`: `mass`, `chassisSize`, `comOffsetY`, `wheelX`, `wheelY`, `wheelZ`, `wheelRadius`, `wheelWidth`, `suspensionRestLength`, `suspensionStiffness`, `maxSuspensionTravel`, `frontFrictionSlip`, `rearFrictionSlip`, `dampingCompression`, `dampingRelaxation`, `engineForce`, `brakeForce`, `handbrakeForce`, `maxSteerAngle`, `minSteerAngle`, `steerReduceSpeedKmh`, `downforce`, `maxDownforce`, `spawnPos`, `followBack`, `followUp`
+- `obstacles`: `count`, `minSize`, `maxSize`, `minDist`, `maxDist`, `color`
 - `lighting`: `exposure`
 - `debug`: `showStats`, `readyFrameCount`, `freeCamMoveSpeed`, `freeCamFastMultiplier`, `freeCamLookSensitivity`, `freeCamMaxPitchRad`
 - `dynamicResolution`: `minScale`, `step`, `lowFpsThreshold`, `highFpsThreshold`, `windowSeconds`, `cooldownSeconds`
@@ -49,6 +60,7 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - `renderer.info`: `render.drawCalls`, `render.triangles`, `memory.geometries`, `memory.textures`.
 - Backend detection: `'isWebGPUBackend' in renderer.backend && renderer.backend.isWebGPUBackend === true`.
 - Vite 8 (Rolldown): `build.rollupOptions.output.manualChunks` must be a function `(id) => string | undefined`.
+- Rapier `0.21.0`: `world.createVehicleController(chassis)` returns `DynamicRayCastVehicleController`; forward axis setter is `controller.setIndexForwardAxis = 2` (NOT `indexForwardAxis`); `updateVehicle(dt, undefined, undefined, (col) => col.handle !== chassisHandle)` excludes the chassis collider; CoM lowered via `chassisBody.setAdditionalMassProperties(...)`; car forward is `-Z` local so positive throttle applies `-engineForce`.
 
 ## Gotchas and deviations
 - `InputState` in `src/core/types.ts` is `Record<string, never>` until Step 1.1 creates `src/core/input.ts`.

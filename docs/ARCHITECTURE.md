@@ -32,7 +32,7 @@ requestAnimationFrame; accumulator with fixed dt = 1/60; max 5 substeps per fram
 A single exported mutable object `config`, nested by section: render, quality, physics, car, camera, hud, world, roads, lake, lighting, water, buildings, props, traffic, audio, debug. Quality presets in `qualityPresets` (low, medium, high) overwrite parts of config when selected. lil-gui binds directly to these objects.
 
 ## URL parameters (src/core/params.ts)
-debug=1 shows stats and GUI. renderer=webgl forces the WebGL2 backend, renderer=webgpu forces WebGPU, default auto. quality=low|medium|high. cam=NAME starts the game with a camera bookmark (names: spawn, free, lake, bridge, skyline, street). nopost=1 disables post-processing. notraffic=1 disables traffic. smoke=1 makes the game ready for headless testing (no pointer lock, fixed seed, no audio).
+debug=1 shows stats and GUI. renderer=webgl forces the WebGL2 backend, renderer=webgpu forces WebGPU, default auto. quality=low|medium|high. cam=NAME starts the game with a camera bookmark (names: spawn, free, lake, bridge, skyline, street). nopost=1 disables post-processing. notraffic=1 disables traffic. smoke=1 makes the game ready for headless testing (no pointer lock, fixed seed, no audio). autodrive=1 holds full throttle for 3 seconds for automated driving checks.
 
 ## Test hook (window.__game)
 Set in src/debug/hook.ts: { ready: boolean, backend: string, errors: string[], stats: { fps, frameMs, drawCalls, triangles, geometries, textures }, car: { speedKmh, position: [x,y,z] } }. `ready` becomes true only after init, shader compile, and the first rendered frames. window.onerror and unhandledrejection push messages into errors. Console errors are also captured into errors.

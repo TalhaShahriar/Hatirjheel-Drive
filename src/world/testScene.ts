@@ -1,46 +1,35 @@
 import * as THREE from 'three/webgpu';
 import { config } from '../core/config';
+import { makeRng } from '../core/rng';
 import type { GameContext, System } from '../core/types';
 
-function createSkyGradientTexture(topColor: string, bottomColor: string): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 2;
-  canvas.height = 128;
-  const ctx = canvas.getContext('2d');
-  if (ctx) {
-    const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    grad.addColorStop(0, topColor);
-    grad.addColorStop(1, bottomColor);
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-  }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
-}
-
-/** Minimal test scene for Step 0.1 verification. */
+/** Ground plane, sky gradient, lighting, and 30 seeded static obstacle boxes. */
 export class TestSceneSystem implements System {
   readonly name = 'testScene';
 
   private skyTexture: THREE.CanvasTexture | null = null;
   private groundGeo: THREE.PlaneGeometry | null = null;
   private groundMat: THREE.MeshStandardMaterial | null = null;
-  private cubeGeo: THREE.BoxGeometry | null = null;
-  private cubeMat: THREE.MeshStandardMaterial | null = null;
-  private cube: THREE.Mesh | null = null;
-
-  private prevYaw = 0;
-  private currYaw = 0;
+  private obstacleGeo: THREE.BoxGeometry | null = null;
+  private obstacleMat: THREE.MeshStandardMaterial | null = null;
 
   init(ctx: GameContext): void {
     const t = config.testScene;
 
-    this.skyTexture = createSkyGradientTexture(t.skyTopColor, t.skyBottomColor);
+    const canvas = document.createElement('canvas');
+    canvas.width = 2;
+    canvas.height = 128;
+    const c2d = canvas.getContext('2d');
+    if (c2d) {
+      const grad = c2d.createLinearGradient(0, 0, 0, canvas.height);
+      grad.addColorStop(0, t.skyTopColor);
+      grad.addColorStop(1, t.skyBottomColor);
+      c2d.fillStyle = grad;
+      c2d.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    this.skyTexture = new THREE.CanvasTexture(canvas);
+    this.skyTexture.colorSpace = THREE.SRGBColorSpace;
     ctx.scene.background = this.skyTexture;
-
-    ctx.camera.position.set(...t.cameraPos);
-    ctx.camera.lookAt(...t.cubePos);
 
     const ambient = new THREE.AmbientLight(t.ambientColor, t.ambientIntensity);
     ctx.scene.add(ambient);
@@ -53,30 +42,38 @@ export class TestSceneSystem implements System {
     this.groundMat = new THREE.MeshStandardMaterial({ color: t.groundColor });
     const ground = new THREE.Mesh(this.groundGeo, this.groundMat);
     ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.05;
     ctx.scene.add(ground);
 
-    this.cubeGeo = new THREE.BoxGeometry(t.cubeSize, t.cubeSize, t.cubeSize);
-    this.cubeMat = new THREE.MeshStandardMaterial({ color: t.cubeColor });
-    this.cube = new THREE.Mesh(this.cubeGeo, this.cubeMat);
-    this.cube.position.set(...t.cubePos);
-    ctx.scene.add(this.cube);
-  }
+    const obs = config.obstacles;
+    const rng = makeRng(config.seed);
+    this.obstacleGeo = new THREE.BoxGeometry(1, 1, 1);
+    this.obstacleMat = new THREE.MeshStandardMaterial({ color: obs.color, roughness: 0.85 });
 
-  fixedUpdate(dt: number): void {
-    this.prevYaw = this.currYaw;
-    this.currYaw += config.testScene.cubeSpinRadPerSec * dt;
-  }
+    for (let i = 0; i < obs.count; i += 1) {
+      const angle = rng() * Math.PI * 2;
+      const dist = obs.minDist + rng() * (obs.maxDist - obs.minDist);
+      const sx = obs.minSize + rng() * (obs.maxSize - obs.minSize);
+      const sy = obs.minSize + rng() * (obs.maxSize - obs.minSize);
+      const sz = obs.minSize + rng() * (obs.maxSize - obs.minSize);
+      const x = Math.cos(angle) * dist;
+      const z = Math.sin(angle) * dist;
+      const y = sy * 0.5 - 0.05;
 
-  update(_dt: number, alpha: number): void {
-    if (!this.cube) return;
-    this.cube.rotation.y = this.prevYaw + (this.currYaw - this.prevYaw) * alpha;
+      const mesh = new THREE.Mesh(this.obstacleGeo, this.obstacleMat);
+      mesh.scale.set(sx, sy, sz);
+      mesh.position.set(x, y, z);
+      ctx.scene.add(mesh);
+
+      ctx.physics.createStaticCuboid([sx * 0.5, sy * 0.5, sz * 0.5], [x, y, z]);
+    }
   }
 
   dispose(): void {
     this.skyTexture?.dispose();
     this.groundGeo?.dispose();
     this.groundMat?.dispose();
-    this.cubeGeo?.dispose();
-    this.cubeMat?.dispose();
+    this.obstacleGeo?.dispose();
+    this.obstacleMat?.dispose();
   }
 }

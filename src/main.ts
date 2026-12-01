@@ -3,12 +3,14 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import { DynamicResolutionSystem } from './core/dynamicResolution';
 import { Game } from './core/game';
 import {
+  AutodriveSystem,
   BookmarksSystem,
   DebugGuiSystem,
   FreeCameraSystem,
   StatsOverlaySystem,
   TestHookSystem,
 } from './debug';
+import { VehicleSystem } from './vehicle';
 import { TestSceneSystem } from './world/testScene';
 
 async function bootstrap(): Promise<void> {
@@ -20,11 +22,14 @@ async function bootstrap(): Promise<void> {
 
   await RAPIER.init();
 
+  const freeCam = new FreeCameraSystem();
   const game = new Game();
+  game.register(new AutodriveSystem());
+  game.register(new VehicleSystem(() => freeCam.isEnabled()));
   game.register(new TestSceneSystem());
   game.register(new DynamicResolutionSystem());
   game.register(new BookmarksSystem());
-  game.register(new FreeCameraSystem());
+  game.register(freeCam);
   game.register(new StatsOverlaySystem());
   game.register(new DebugGuiSystem());
   game.register(new TestHookSystem());

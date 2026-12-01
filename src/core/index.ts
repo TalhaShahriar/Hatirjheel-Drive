@@ -2,6 +2,7 @@ export * from './config';
 export * from './dynamicResolution';
 export * from './events';
 export * from './game';
+export * from './input';
 export * from './loop';
 export * from './params';
 export * from './rng';

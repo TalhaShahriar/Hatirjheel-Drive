@@ -1,11 +1,9 @@
 import type * as THREE from 'three/webgpu';
 import type { config } from './config';
 import type { EventBus } from './events';
+import type { InputState } from './input';
 import type { UrlParams } from './params';
 import type { PhysicsWorld } from '../physics/world';
-
-/** Placeholder until Step 1.1 creates src/core/input.ts. */
-export type InputState = Record<string, never>;
 
 export interface GameContext {
   renderer: THREE.WebGPURenderer;
