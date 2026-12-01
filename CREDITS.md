@@ -18,7 +18,9 @@ _None yet._
 _None yet._
 
 ## Code libraries
-_None yet. Add each runtime library here with its name, version, license and URL._
+- `three` (0.187.0) — MIT — https://github.com/mrdoob/three.js
+- `@dimforge/rapier3d-compat` (0.21.0) — Apache-2.0 — https://github.com/dimforge/rapier.js
+- `lil-gui` (0.21.0) — MIT — https://github.com/georgealways/lil-gui
 
 ## AI tools used
 | Tool | Used for | Terms URL | Date checked |
