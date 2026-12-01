@@ -1,22 +1,31 @@
 import '@fontsource/noto-sans-bengali/400.css';
 import '@fontsource/noto-sans-bengali/700.css';
 import RAPIER from '@dimforge/rapier3d-compat';
+import { config } from './core/config';
 import { DynamicResolutionSystem } from './core/dynamicResolution';
 import { Game } from './core/game';
+import { parseUrlParams } from './core/params';
 import {
   AutodriveSystem,
   BookmarksSystem,
   DebugGuiSystem,
   FreeCameraSystem,
   HandlingTestSystem,
+  registerBookmark,
   StatsOverlaySystem,
   TestHookSystem,
 } from './debug';
 import { ChaseCameraSystem } from './render/chaseCamera';
-import { HudSystem } from './ui/hud';
+import { HudSystem, MinimapSystem } from './ui';
 import { VehicleSystem } from './vehicle';
-import { TestSceneSystem } from './world/testScene';
-import { TestTrackSystem } from './world/testTrack';
+import {
+  getFirstLoopBridgePose,
+  getLoopPointAtFraction,
+  loadWorldData,
+  RoadsSystem,
+  TestSceneSystem,
+  TestTrackSystem,
+} from './world';
 
 async function bootstrap(): Promise<void> {
   const loadingEl = document.getElementById('loading');
@@ -26,6 +35,7 @@ async function bootstrap(): Promise<void> {
   }
 
   await RAPIER.init();
+  const params = parseUrlParams();
 
   const freeCam = new FreeCameraSystem();
   const vehicle = new VehicleSystem();
@@ -38,11 +48,48 @@ async function bootstrap(): Promise<void> {
   const game = new Game();
   game.register(new AutodriveSystem());
   game.register(vehicle);
-  game.register(new TestSceneSystem());
-  game.register(new TestTrackSystem());
+
+  let worldData: Awaited<ReturnType<typeof loadWorldData>> | null = null;
+  if (params.testtrack) {
+    game.register(new TestSceneSystem());
+    game.register(new TestTrackSystem());
+  } else {
+    worldData = await loadWorldData();
+    config.car.spawnPos = [worldData.loop.spawn.x, 1, worldData.loop.spawn.z];
+    config.car.spawnHeadingRad = worldData.loop.spawn.headingRad;
+
+    game.register(new RoadsSystem(worldData));
+
+    registerBookmark('lake', () => {
+      const p = getLoopPointAtFraction(0.25);
+      return { position: [p.x, p.y + 12, p.z], target: [0, 0, 0] };
+    });
+    registerBookmark('bridge', () => {
+      const p = getFirstLoopBridgePose() ?? getLoopPointAtFraction(0.4);
+      const fx = -Math.sin(p.headingRad);
+      const fz = -Math.cos(p.headingRad);
+      return {
+        position: [p.x - fx * 15, p.y + 8, p.z - fz * 15],
+        target: [p.x + fx * 30, p.y, p.z + fz * 30],
+      };
+    });
+    registerBookmark('street', () => {
+      const p = getLoopPointAtFraction(0.75);
+      const fx = -Math.sin(p.headingRad);
+      const fz = -Math.cos(p.headingRad);
+      return {
+        position: [p.x, p.y + 1.4, p.z],
+        target: [p.x + fx * 40, p.y + 1.4, p.z + fz * 40],
+      };
+    });
+  }
+
   game.register(new HandlingTestSystem(vehicle));
   game.register(chaseCam);
   game.register(hud);
+  if (worldData) {
+    game.register(new MinimapSystem(worldData, () => vehicle.telemetry));
+  }
   game.register(new DynamicResolutionSystem());
   game.register(new BookmarksSystem());
   game.register(freeCam);

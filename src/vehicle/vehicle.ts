@@ -2,6 +2,7 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import * as THREE from 'three/webgpu';
 import { config } from '../core/config';
 import type { GameContext, System } from '../core/types';
+import { nearestLoopPoint } from '../world/roads';
 import { buildPlaceholderCarMesh, type CarVisual } from './carBody';
 import { HandlingController } from './handling';
 
@@ -96,21 +97,42 @@ export class VehicleSystem implements System {
     this.visual = buildPlaceholderCarMesh();
     this.visual.root.position.set(...c.spawnPos);
     ctx.scene.add(this.visual.root);
+
+    this.resetCar(true);
   }
 
-  resetCar(): void {
+  resetCar(toSpawn = false): void {
     if (!this.chassisBody) return;
-    const [x, y, z] = config.car.spawnPos;
+    let x = config.car.spawnPos[0];
+    let y = config.car.spawnPos[1];
+    let z = config.car.spawnPos[2];
+    let heading = config.car.spawnHeadingRad;
+
+    if (!toSpawn && this.ctx && !this.ctx.params.testtrack) {
+      const pos = this.chassisBody.translation();
+      const nearest = nearestLoopPoint(pos.x, pos.z);
+      x = nearest.x;
+      y = nearest.y;
+      z = nearest.z;
+      heading = nearest.headingRad;
+    }
+
+    const halfYaw = heading * 0.5;
+    const qx = 0;
+    const qy = Math.sin(halfYaw);
+    const qz = 0;
+    const qw = Math.cos(halfYaw);
+
     this.chassisBody.setTranslation({ x, y, z }, true);
-    this.chassisBody.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
+    this.chassisBody.setRotation({ x: qx, y: qy, z: qz, w: qw }, true);
     this.chassisBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
     this.chassisBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
     this.prevPos.set(x, y, z);
     this.currPos.set(x, y, z);
     this.interpPos.set(x, y, z);
-    this.prevQuat.identity();
-    this.currQuat.identity();
-    this.interpQuat.identity();
+    this.prevQuat.set(qx, qy, qz, qw);
+    this.currQuat.set(qx, qy, qz, qw);
+    this.interpQuat.set(qx, qy, qz, qw);
     this.prevVel.set(0, 0, 0);
     this.currVel.set(0, 0, 0);
     this.prevSpin = 0;

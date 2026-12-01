@@ -10,6 +10,7 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - Step 1.3: Arcade `HandlingController` (`src/vehicle/handling.ts`), `grip`/`drift` presets, `GamepadReader` (`src/core/gamepad.ts`), `TestTrackSystem` (`src/world/testTrack.ts`), and `?handlingtest=1` (`src/debug/handlingTest.ts`). Measured: `0-100 km/h` = `3.62 s`, top speed = `268.6 km/h`.
 - Step 2.1: OSM fetcher (`tools/osm/fetch.mjs`, `npm run data:fetch`) downloaded Hatirjheel features to gitignored `data/raw/hatirjheel.osm.json` and `data/raw/bbox.json`.
 - Step 2.2: OSM processor (`tools/osm/process.mjs`, `validate.mjs`, `preview.mjs`, `publish.mjs`) generated `data/processed/world.json` and `public/data/world.json` (8 lakes, 1533 roads, 166 loop polylines, 25820.94 m loop length, 23906 buildings, 12 lamps, 220 trees) and `docs/shots/preview.png`.
+- Step 2.3: Real Hatirjheel road network (`src/world/worldData.ts`, `roadGeometry.ts`, `roads.ts`), 250 m chunked meshes + welded Rapier trimesh colliders, loop spawn & `R` nearest-loop reset, `MinimapSystem` (`src/ui/minimap.ts`), and `lake`/`bridge`/`street` bookmarks.
 
 ## File map
 - `index.html` — `#game` full-window canvas and `#loading` overlay
@@ -28,7 +29,11 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - `src/vehicle/handling.ts` — `HandlingController` & `evaluateEngineForce` (speed steer, drift, stability, anti-roll, auto-flip, drag)
 - `src/vehicle/vehicle.ts` — `VehicleSystem` (`DynamicRayCastVehicleController`, interpolation)
 - `src/debug/handlingTest.ts` — `HandlingTestSystem` (`?handlingtest=1` headless 0-100 & top speed benchmark)
-- `src/world/testTrack.ts` — `TestTrackSystem` (~1.5 km loop, instanced red/white curbs, 10 cones, `TEST_TRACK_CHECKPOINTS`)
+- `src/world/worldData.ts` — `loadWorldData()` + `WorldData` schema types
+- `src/world/roadGeometry.ts` — `buildRibbon`, `buildCurbRibbons`, `buildDiscGeometry`, `mergeBuffers`, `weldVertices`
+- `src/world/roads.ts` — `RoadsSystem` (250 m chunks, merged road/curb/walkway meshes, intersections, trimeshes), `nearestLoopPoint`
+- `src/ui/minimap.ts` — `MinimapSystem` (1024×1024 offscreen map + 180×180 rotated 450 m viewport)
+- `src/world/testTrack.ts` — `TestTrackSystem` (now behind `/?testtrack=1`)
 - `src/debug/autodrive.ts` — `AutodriveSystem` (`?autodrive=1` holds full throttle for 3 s)
 - `src/world/testScene.ts` — ground plane, sky gradient, lighting, and 30 seeded static obstacle boxes
 - `src/debug/hook.ts` — `TestHookSystem` (`window.__game`)
@@ -56,7 +61,11 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - `drivetrainDisplay`: `getGearIndicator(forwardSpeedMs, throttle, brake): 'D' | 'R' | 'N'`, `getGear(speedKmh): number`, `getRpm(speedKmh, throttle): number` (`src/vehicle/drivetrainDisplay.ts`)
 - `HudSystem`: `constructor(getTelemetry)` (`src/ui/hud.ts`)
 - `EventBus` events: `resize`, `qualityChanged`, `carImpact: { strength: number }` (`src/core/events.ts`)
-- `parseUrlParams(search?: string): UrlParams` (`debug`, `renderer`, `quality`, `carpreset`, `cam`, `nopost`, `notraffic`, `smoke`, `autodrive`, `handlingtest`) (`src/core/params.ts`)
+- `loadWorldData(): Promise<WorldData>` (`src/world/worldData.ts`)
+- `buildRibbon(points, width, options)`, `buildCurbRibbons`, `buildDiscGeometry`, `weldVertices` (`src/world/roadGeometry.ts`)
+- `nearestLoopPoint(x, z): LoopPose`, `getLoopPointAtFraction(f): LoopPose`, `getFirstLoopBridgePose(): LoopPose | null` (`src/world/roads.ts`); chunk keys `${Math.floor(x / 250)},${Math.floor(z / 250)}`
+- `MinimapSystem(worldData, getTelemetry)` (`src/ui/minimap.ts`)
+- `parseUrlParams(search?: string): UrlParams` (`debug`, `renderer`, `quality`, `carpreset`, `cam`, `nopost`, `notraffic`, `smoke`, `autodrive`, `handlingtest`, `testtrack`) (`src/core/params.ts`)
 - `applyCarPreset(name: 'grip' | 'drift'): void`, `carPresets` (`src/core/config.ts`)
 - `HandlingController`, `evaluateEngineForce(speedKmh): number` (`src/vehicle/handling.ts`)
 - `GamepadReader.read(): GamepadSample` (`src/core/gamepad.ts`)

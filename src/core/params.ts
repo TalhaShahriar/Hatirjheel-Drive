@@ -13,6 +13,7 @@ export interface UrlParams {
   smoke: boolean;
   autodrive: boolean;
   handlingtest: boolean;
+  testtrack: boolean;
 }
 
 function parseBool(raw: string | null): boolean {
@@ -49,6 +50,7 @@ export function parseUrlParams(search: string = window.location.search): UrlPara
     smoke: parseBool(sp.get('smoke')),
     autodrive: parseBool(sp.get('autodrive')),
     handlingtest: parseBool(sp.get('handlingtest')),
+    testtrack: parseBool(sp.get('testtrack')),
   };
 
   if (params.quality !== null) {

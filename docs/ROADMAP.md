@@ -14,7 +14,7 @@ Mark [x] when done, [~] when in progress.
 ## Phase 2 Real Hatirjheel layout
 - [x] 2.1 Fetch OpenStreetMap data
 - [x] 2.2 Process data into world.json
-- [ ] 2.3 Road meshes, collision, minimap
+- [x] 2.3 Road meshes, collision, minimap
 - [ ] 2.4 Lake, ground, boundaries, camera bookmarks (tag v0.2)
 
 ## Phase 3 Night graphics

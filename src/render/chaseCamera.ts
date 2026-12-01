@@ -17,6 +17,7 @@ export class ChaseCameraSystem implements System {
   private impactStrength = 0;
   private elapsed = 0;
   private hasInitPose = false;
+  private holdingBookmark = false;
 
   private readonly getTelemetry: () => VehicleTelemetry;
   private readonly isFreeCamActive: () => boolean;
@@ -41,23 +42,30 @@ export class ChaseCameraSystem implements System {
 
   init(ctx: GameContext): void {
     this.ctx = ctx;
+    this.holdingBookmark = Boolean(ctx.params.cam && ctx.params.cam !== 'spawn');
     this.onImpact = ({ strength }): void => {
       this.impactStrength = Math.max(this.impactStrength, strength);
     };
     ctx.bus.on('carImpact', this.onImpact);
 
-    registerBookmark('spawn', () => ({
-      position: [
-        config.car.spawnPos[0],
-        config.car.spawnPos[1] + config.camera.chaseHeight,
-        config.car.spawnPos[2] + config.camera.chaseDist,
-      ],
-      target: [
-        config.car.spawnPos[0],
-        config.car.spawnPos[1] + config.camera.chaseLookHeight,
-        config.car.spawnPos[2] - config.camera.chaseLookAhead,
-      ],
-    }));
+    registerBookmark('spawn', () => {
+      const yaw = config.car.spawnHeadingRad;
+      const fx = -Math.sin(yaw);
+      const fz = -Math.cos(yaw);
+      const [sx, sy, sz] = config.car.spawnPos;
+      return {
+        position: [
+          sx - fx * config.camera.chaseDist,
+          sy + config.camera.chaseHeight,
+          sz - fz * config.camera.chaseDist,
+        ],
+        target: [
+          sx + fx * config.camera.chaseLookAhead,
+          sy + config.camera.chaseLookHeight,
+          sz + fz * config.camera.chaseLookAhead,
+        ],
+      };
+    });
   }
 
   getMode(): CameraMode {
@@ -70,9 +78,10 @@ export class ChaseCameraSystem implements System {
     if (this.ctx.input.consumeCycleCamera()) {
       this.modeIndex = (this.modeIndex + 1) % MODES.length;
       this.hasInitPose = false;
+      this.holdingBookmark = false;
     }
 
-    if (this.isFreeCamActive()) return;
+    if (this.isFreeCamActive() || this.holdingBookmark) return;
 
     this.elapsed += dt;
     const c = config.camera;
