@@ -8,7 +8,7 @@ Mark [x] when done, [~] when in progress.
 
 ## Phase 1 Driving on flat ground
 - [x] 1.1 Physics world and placeholder car
-- [ ] 1.2 Chase camera and HUD
+- [x] 1.2 Chase camera and HUD
 - [ ] 1.3 Handling tuning and test track (tag v0.1)
 
 ## Phase 2 Real Hatirjheel layout

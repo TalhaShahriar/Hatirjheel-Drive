@@ -1,4 +1,5 @@
 import '@fontsource/noto-sans-bengali/400.css';
+import '@fontsource/noto-sans-bengali/700.css';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { DynamicResolutionSystem } from './core/dynamicResolution';
 import { Game } from './core/game';
@@ -10,6 +11,8 @@ import {
   StatsOverlaySystem,
   TestHookSystem,
 } from './debug';
+import { ChaseCameraSystem } from './render/chaseCamera';
+import { HudSystem } from './ui/hud';
 import { VehicleSystem } from './vehicle';
 import { TestSceneSystem } from './world/testScene';
 
@@ -23,10 +26,19 @@ async function bootstrap(): Promise<void> {
   await RAPIER.init();
 
   const freeCam = new FreeCameraSystem();
+  const vehicle = new VehicleSystem();
+  const chaseCam = new ChaseCameraSystem(
+    () => vehicle.telemetry,
+    () => freeCam.isEnabled(),
+  );
+  const hud = new HudSystem(() => vehicle.telemetry);
+
   const game = new Game();
   game.register(new AutodriveSystem());
-  game.register(new VehicleSystem(() => freeCam.isEnabled()));
+  game.register(vehicle);
   game.register(new TestSceneSystem());
+  game.register(chaseCam);
+  game.register(hud);
   game.register(new DynamicResolutionSystem());
   game.register(new BookmarksSystem());
   game.register(freeCam);

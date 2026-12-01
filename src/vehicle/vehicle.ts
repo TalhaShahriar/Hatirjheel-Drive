@@ -4,7 +4,15 @@ import { config } from '../core/config';
 import type { GameContext, System } from '../core/types';
 import { buildPlaceholderCarMesh, type CarVisual } from './carBody';
 
-/** Rapier raycast vehicle controller + interpolated visual car & follow camera. */
+export interface VehicleTelemetry {
+  readonly position: THREE.Vector3;
+  readonly quaternion: THREE.Quaternion;
+  readonly velocity: THREE.Vector3;
+  readonly forwardSpeed: number;
+  readonly speedKmh: number;
+}
+
+/** Rapier raycast vehicle controller + interpolated visual car & telemetry. */
 export class VehicleSystem implements System {
   readonly name = 'vehicle';
 
@@ -13,27 +21,34 @@ export class VehicleSystem implements System {
   private chassisCollider: RAPIER.Collider | null = null;
   private controller: RAPIER.DynamicRayCastVehicleController | null = null;
   private visual: CarVisual | null = null;
-  private freeCamCheck: (() => boolean) | null = null;
 
   private readonly prevPos = new THREE.Vector3(...config.car.spawnPos);
   private readonly currPos = new THREE.Vector3(...config.car.spawnPos);
   private readonly prevQuat = new THREE.Quaternion();
   private readonly currQuat = new THREE.Quaternion();
+  private readonly prevVel = new THREE.Vector3();
+  private readonly currVel = new THREE.Vector3();
   private readonly forwardVec = new THREE.Vector3();
-  private readonly camOffset = new THREE.Vector3();
-  private readonly camTarget = new THREE.Vector3();
+
+  private readonly interpPos = new THREE.Vector3(...config.car.spawnPos);
+  private readonly interpQuat = new THREE.Quaternion();
 
   private prevSpin = 0;
   private currSpin = 0;
   private currentSteer = 0;
+  private forwardSpeed = 0;
   private speedKmh = 0;
 
   private readonly wheelX = [-config.car.wheelX, config.car.wheelX, -config.car.wheelX, config.car.wheelX];
   private readonly wheelZ = [-config.car.wheelZ, -config.car.wheelZ, config.car.wheelZ, config.car.wheelZ];
 
-  constructor(isFreeCamActive?: () => boolean) {
-    this.freeCamCheck = isFreeCamActive ?? null;
-  }
+  readonly telemetry: VehicleTelemetry = {
+    position: this.interpPos,
+    quaternion: this.interpQuat,
+    velocity: this.currVel,
+    forwardSpeed: 0,
+    speedKmh: 0,
+  };
 
   init(ctx: GameContext): void {
     this.ctx = ctx;
@@ -50,7 +65,6 @@ export class VehicleSystem implements System {
     const colDesc = RAPIER.ColliderDesc.cuboid(w * 0.5, h * 0.5, l * 0.5).setMass(c.mass * 0.5);
     this.chassisCollider = ctx.physics.raw.createCollider(colDesc, this.chassisBody);
 
-    // Lower center of mass by 0.35 m using additional mass properties
     this.chassisBody.setAdditionalMassProperties(
       c.mass * 0.5,
       { x: 0, y: c.comOffsetY, z: 0 },
@@ -91,10 +105,15 @@ export class VehicleSystem implements System {
     this.chassisBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
     this.prevPos.set(x, y, z);
     this.currPos.set(x, y, z);
+    this.interpPos.set(x, y, z);
     this.prevQuat.identity();
     this.currQuat.identity();
+    this.interpQuat.identity();
+    this.prevVel.set(0, 0, 0);
+    this.currVel.set(0, 0, 0);
     this.prevSpin = 0;
     this.currSpin = 0;
+    this.forwardSpeed = 0;
     this.speedKmh = 0;
   }
 
@@ -108,6 +127,7 @@ export class VehicleSystem implements System {
 
     this.prevPos.copy(this.currPos);
     this.prevQuat.copy(this.currQuat);
+    this.prevVel.copy(this.currVel);
     this.prevSpin = this.currSpin;
 
     const c = config.car;
@@ -117,12 +137,26 @@ export class VehicleSystem implements System {
     this.currPos.set(t.x, t.y, t.z);
     this.currQuat.set(r.x, r.y, r.z, r.w);
 
+    const lv = this.chassisBody.linvel();
+    this.currVel.set(lv.x, lv.y, lv.z);
+
+    // Detect sudden velocity change as a collision impact
+    const dvx = this.currVel.x - this.prevVel.x;
+    const dvz = this.currVel.z - this.prevVel.z;
+    const dvHoriz = Math.hypot(dvx, dvz);
+    if (dvHoriz > c.impactMinDeltaMs) {
+      const strength = Math.min(
+        1,
+        (dvHoriz - c.impactMinDeltaMs) / (c.impactFullDeltaMs - c.impactMinDeltaMs),
+      );
+      this.ctx.bus.emit('carImpact', { strength });
+    }
+
     // Car faces -Z local
     this.forwardVec.set(0, 0, -1).applyQuaternion(this.currQuat);
-    const lv = this.chassisBody.linvel();
-    const forwardSpeed =
+    this.forwardSpeed =
       lv.x * this.forwardVec.x + lv.y * this.forwardVec.y + lv.z * this.forwardVec.z;
-    this.speedKmh = Math.abs(forwardSpeed) * 3.6;
+    this.speedKmh = Math.abs(this.forwardSpeed) * 3.6;
 
     const steerT = Math.min(1, this.speedKmh / c.steerReduceSpeedKmh);
     const maxSteer = c.maxSteerAngle + (c.minSteerAngle - c.maxSteerAngle) * steerT;
@@ -130,18 +164,17 @@ export class VehicleSystem implements System {
     this.controller.setWheelSteering(0, this.currentSteer);
     this.controller.setWheelSteering(1, this.currentSteer);
 
-    // Negative engineForce drives toward -Z (forward)
     const halfDrive = c.engineForce * 0.5;
-    let rearEngine = -input.throttle * halfDrive;
+    let rearEngine = input.throttle * halfDrive;
     let frontBrake = 0;
     let rearBrake = 0;
 
     if (input.brake > 0) {
-      if (forwardSpeed > 1) {
+      if (this.forwardSpeed > 1) {
         frontBrake = input.brake * c.brakeForce;
         rearBrake = input.brake * c.brakeForce;
       } else {
-        rearEngine = input.brake * halfDrive * 0.4;
+        rearEngine = -input.brake * halfDrive * 0.4;
       }
     }
 
@@ -171,14 +204,17 @@ export class VehicleSystem implements System {
     const nr = this.chassisBody.rotation();
     this.currPos.set(nt.x, nt.y, nt.z);
     this.currQuat.set(nr.x, nr.y, nr.z, nr.w);
-    this.currSpin -= (forwardSpeed / c.wheelRadius) * dt;
+    this.currSpin -= (this.forwardSpeed / c.wheelRadius) * dt;
   }
 
   update(_dt: number, alpha: number): void {
     if (!this.ctx || !this.visual || !this.controller) return;
 
-    this.visual.root.position.lerpVectors(this.prevPos, this.currPos, alpha);
-    this.visual.root.quaternion.slerpQuaternions(this.prevQuat, this.currQuat, alpha);
+    this.interpPos.lerpVectors(this.prevPos, this.currPos, alpha);
+    this.interpQuat.slerpQuaternions(this.prevQuat, this.currQuat, alpha);
+
+    this.visual.root.position.copy(this.interpPos);
+    this.visual.root.quaternion.copy(this.interpQuat);
 
     const spin = this.prevSpin + (this.currSpin - this.prevSpin) * alpha;
     for (let i = 0; i < 4; i += 1) {
@@ -191,19 +227,14 @@ export class VehicleSystem implements System {
       mesh.rotation.x = spin;
     }
 
+    (this.telemetry as { forwardSpeed: number }).forwardSpeed = this.forwardSpeed;
+    (this.telemetry as { speedKmh: number }).speedKmh = this.speedKmh;
+
     if (window.__game) {
       window.__game.car.speedKmh = Math.round(this.speedKmh * 10) / 10;
-      window.__game.car.position[0] = this.visual.root.position.x;
-      window.__game.car.position[1] = this.visual.root.position.y;
-      window.__game.car.position[2] = this.visual.root.position.z;
-    }
-
-    if (!this.freeCamCheck?.()) {
-      this.camOffset.set(0, config.car.followUp, config.car.followBack);
-      this.camOffset.applyQuaternion(this.visual.root.quaternion);
-      this.ctx.camera.position.copy(this.visual.root.position).add(this.camOffset);
-      this.camTarget.copy(this.visual.root.position);
-      this.ctx.camera.lookAt(this.camTarget);
+      window.__game.car.position[0] = this.interpPos.x;
+      window.__game.car.position[1] = this.interpPos.y;
+      window.__game.car.position[2] = this.interpPos.z;
     }
   }
 
