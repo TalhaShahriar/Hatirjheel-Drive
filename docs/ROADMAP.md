@@ -33,7 +33,7 @@ Mark [x] when done, [~] when in progress.
 - [x] 4.5 Landmarks (tag v0.4)
 
 ## Phase 5 Optimize and publish
-- [ ] 5.1 Streaming and LOD
+- [x] 5.1 Streaming and LOD
 - [ ] 5.2 Baked ambient occlusion
 - [ ] 5.3 Performance pass
 - [ ] 5.4 Menus, settings, credits, lap timer

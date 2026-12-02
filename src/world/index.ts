@@ -9,6 +9,7 @@ export * from './props';
 export * from './roadGeometry';
 export * from './roads';
 export * from './signs';
+export * from './streaming';
 export * from './testScene';
 export * from './testTrack';
 export * from './traffic';

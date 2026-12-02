@@ -15,6 +15,7 @@ import {
   HandlingTestSystem,
   registerBookmark,
   StatsOverlaySystem,
+  StreamTestSystem,
   TestHookSystem,
 } from './debug';
 import { ChaseCameraSystem, EnvironmentSystem, PostSystem, WaterSystem } from './render';
@@ -34,6 +35,7 @@ import {
   PropsSystem,
   RoadsSystem,
   SignsSystem,
+  StreamingSystem,
   TestSceneSystem,
   TestTrackSystem,
   TrafficSystem,
@@ -85,6 +87,7 @@ async function bootstrap(): Promise<void> {
     const lakeSys = new LakeSystem(worldData);
     const propsSys = new PropsSystem(worldData);
     const landmarksSys = new LandmarksSystem(worldData);
+    const streamingSys = new StreamingSystem(worldData);
     const waterSys = new WaterSystem(
       worldData,
       () => [
@@ -114,6 +117,8 @@ async function bootstrap(): Promise<void> {
     game.register(audioSys);
     game.register(new AudioTestSystem(audioSys));
     game.register(landmarksSys);
+    game.register(streamingSys);
+    game.register(new StreamTestSystem(streamingSys));
     game.register(propsSys);
     game.register(waterSys);
 

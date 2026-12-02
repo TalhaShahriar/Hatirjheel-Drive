@@ -27,6 +27,8 @@ interface RooftopPlacement {
 }
 
 interface BuildingChunk {
+  cx: number;
+  cz: number;
   mesh: THREE.Mesh;
   tankMesh: THREE.InstancedMesh | null;
   acMesh: THREE.InstancedMesh | null;
@@ -126,6 +128,7 @@ export class BuildingsSystem implements System {
   private tankMat: THREE.MeshStandardMaterial | null = null;
   private acGeo: THREE.BoxGeometry | null = null;
   private acMat: THREE.MeshStandardMaterial | null = null;
+  private lodMat: THREE.MeshStandardMaterial | null = null;
 
   constructor(worldData: WorldData) {
     this.worldData = worldData;
@@ -139,6 +142,7 @@ export class BuildingsSystem implements System {
     this.tankMat = new THREE.MeshStandardMaterial({ roughness: 0.65, metalness: 0.1 });
     this.acGeo = new THREE.BoxGeometry(0.8, 0.6, 0.6);
     this.acMat = new THREE.MeshStandardMaterial({ color: 0xb8c0c8, roughness: 0.55, metalness: 0.2 });
+    this.lodMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, emissive: 0x1a1510, emissiveIntensity: 0.4 });
 
     const lakePts: [number, number][] = [];
     for (const lake of this.worldData.lakes) {
@@ -275,7 +279,10 @@ export class BuildingsSystem implements System {
         ctx.scene.add(acMesh);
       }
 
+      const [kx, kz] = key.split(',').map(Number);
       this.chunks.set(key, {
+        cx: ((kx ?? 0) + 0.5) * chunkSize,
+        cz: ((kz ?? 0) + 0.5) * chunkSize,
         mesh,
         tankMesh,
         acMesh,
@@ -293,6 +300,18 @@ export class BuildingsSystem implements System {
         target: [targetX, 18, targetZ],
       };
     });
+  }
+
+  update(): void {
+    if (!this.ctx || !this.materials || !this.lodMat) return;
+    const cam = this.ctx.camera.position;
+    for (const c of this.chunks.values()) {
+      const dist = Math.hypot(c.cx - cam.x, c.cz - cam.z);
+      const targetMat = dist > 400 ? this.lodMat : this.materials.facade;
+      if (c.mesh.material !== targetMat) {
+        c.mesh.material = targetMat;
+      }
+    }
   }
 
   dispose(): void {

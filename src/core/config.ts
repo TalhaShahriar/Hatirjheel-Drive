@@ -135,6 +135,10 @@ export const config = {
     segments: 240,
   },
   world: {
+    chunkSize: 250,
+    loadRadius: 450,
+    unloadMargin: 100,
+    frameBudgetMs: 4,
     lakeY: -1.2,
     groundY: -0.05,
     embankmentWidth: 4,

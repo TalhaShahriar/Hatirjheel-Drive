@@ -6,3 +6,4 @@ export * from './gui';
 export * from './handlingTest';
 export * from './hook';
 export * from './stats';
+export * from './streamTest';
