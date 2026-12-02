@@ -15,6 +15,8 @@ export class Game {
   private loop: GameLoop | null = null;
   private ctx: GameContext | null = null;
   private customRender: (() => boolean) | null = null;
+  private readonly sysTimings: Record<string, number> = {};
+  private profileFrames = 0;
 
   register(system: System): void {
     this.systems.push(system);
@@ -81,8 +83,25 @@ export class Game {
         physics.fixedUpdate(dt);
       },
       update: (dt: number, alpha: number) => {
+        const frameT0 = performance.now();
         for (const system of this.systems) {
-          system.update?.(dt, alpha);
+          if (!system.update) continue;
+          const t0 = performance.now();
+          system.update(dt, alpha);
+          const ms = performance.now() - t0;
+          this.sysTimings[system.name] = (this.sysTimings[system.name] ?? ms) * 0.9 + ms * 0.1;
+        }
+        if (params.profile && this.profileFrames < 600) {
+          this.profileFrames += 1;
+          const totalMs = performance.now() - frameT0;
+          const wg = (window as unknown as { __game?: Record<string, unknown> }).__game;
+          if (wg) {
+            wg.profile = {
+              frames: this.profileFrames,
+              frameMs: Number(totalMs.toFixed(2)),
+              systems: { ...this.sysTimings },
+            };
+          }
         }
       },
       render: () => {
