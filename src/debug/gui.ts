@@ -82,6 +82,12 @@ export class DebugGuiSystem implements System {
     waterFolder.add(config.water, 'streakOpacity', 0, 1, 0.05);
     waterFolder.add(config.water, 'foamOpacity', 0, 1, 0.05);
 
+    const audioFolder = gui.addFolder('Audio');
+    audioFolder.add(config.audio, 'master', 0, 1, 0.05);
+    audioFolder.add(config.audio, 'sfx', 0, 1, 0.05);
+    audioFolder.add(config.audio, 'ambience', 0, 1, 0.05);
+    audioFolder.add(config.audio, 'muted');
+
     const actions = {
       copyConfigJson: (): void => {
         void navigator.clipboard?.writeText(JSON.stringify(config, null, 2));

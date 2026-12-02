@@ -270,6 +270,12 @@ export const config = {
     despawnDist: 450,
     physicsDist: 60,
   },
+  audio: {
+    master: 0.8,
+    sfx: 0.9,
+    ambience: 0.5,
+    muted: false,
+  },
   debug: {
     showStats: false,
     readyFrameCount: 30,

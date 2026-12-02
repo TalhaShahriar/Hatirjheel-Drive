@@ -1,11 +1,13 @@
 import '@fontsource/noto-sans-bengali/400.css';
 import '@fontsource/noto-sans-bengali/700.css';
 import RAPIER from '@dimforge/rapier3d-compat';
+import { AudioSystem } from './audio';
 import { config } from './core/config';
 import { DynamicResolutionSystem } from './core/dynamicResolution';
 import { Game } from './core/game';
 import { parseUrlParams } from './core/params';
 import {
+  AudioTestSystem,
   AutodriveSystem,
   BookmarksSystem,
   DebugGuiSystem,
@@ -97,6 +99,9 @@ async function bootstrap(): Promise<void> {
     game.register(new SignsSystem(worldData));
     game.register(new HazeSystem());
     game.register(new TrafficSystem(worldData, () => vehicle.telemetry));
+    const audioSys = new AudioSystem(() => vehicle.telemetry, worldData);
+    game.register(audioSys);
+    game.register(new AudioTestSystem(audioSys));
     game.register(propsSys);
     game.register(waterSys);
 

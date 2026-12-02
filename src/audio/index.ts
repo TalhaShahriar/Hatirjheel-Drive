@@ -1,1 +1,1 @@
-export {};
+export { AudioSystem } from './audioSystem';

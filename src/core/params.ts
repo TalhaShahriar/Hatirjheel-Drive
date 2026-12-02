@@ -15,6 +15,7 @@ export interface UrlParams {
   handlingtest: boolean;
   testtrack: boolean;
   lakeTest: boolean;
+  audiotest: boolean;
 }
 
 function parseBool(raw: string | null): boolean {
@@ -53,6 +54,7 @@ export function parseUrlParams(search: string = window.location.search): UrlPara
     handlingtest: parseBool(sp.get('handlingtest')),
     testtrack: parseBool(sp.get('testtrack')),
     lakeTest: parseBool(sp.get('lakeTest')),
+    audiotest: parseBool(sp.get('audiotest')),
   };
 
   if (params.quality !== null) {
