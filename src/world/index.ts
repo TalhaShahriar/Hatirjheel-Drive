@@ -3,6 +3,7 @@ export * from './furniture';
 export * from './ground';
 export * from './haze';
 export * from './lake';
+export * from './landmarks';
 export * from './laneMarkings';
 export * from './props';
 export * from './roadGeometry';

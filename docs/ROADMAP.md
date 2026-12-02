@@ -30,7 +30,7 @@ Mark [x] when done, [~] when in progress.
 - [x] 4.2 Clutter, trees, Bangla signs
 - [x] 4.3 Traffic
 - [x] 4.4 Audio
-- [ ] 4.5 Landmarks (tag v0.4)
+- [x] 4.5 Landmarks (tag v0.4)
 
 ## Phase 5 Optimize and publish
 - [ ] 5.1 Streaming and LOD

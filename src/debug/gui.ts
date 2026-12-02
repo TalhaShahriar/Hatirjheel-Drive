@@ -88,6 +88,15 @@ export class DebugGuiSystem implements System {
     audioFolder.add(config.audio, 'ambience', 0, 1, 0.05);
     audioFolder.add(config.audio, 'muted');
 
+    const lmFolder = gui.addFolder('Landmark Placer');
+    const lmState = { id: 'start-gate', x: 0, y: 0, z: 0, rotY: 0 };
+    lmFolder.add(lmState, 'id');
+    lmFolder.add(lmState, 'x', -2000, 2000, 0.5);
+    lmFolder.add(lmState, 'y', -10, 50, 0.2);
+    lmFolder.add(lmState, 'z', -2000, 2000, 0.5);
+    lmFolder.add(lmState, 'rotY', -Math.PI, Math.PI, 0.05);
+    lmFolder.add({ copyLandmarks: () => void navigator.clipboard?.writeText(JSON.stringify(lmState, null, 2)) }, 'copyLandmarks').name('Copy landmarks JSON');
+
     const actions = {
       copyConfigJson: (): void => {
         void navigator.clipboard?.writeText(JSON.stringify(config, null, 2));

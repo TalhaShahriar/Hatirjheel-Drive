@@ -1,0 +1,18 @@
+[
+  {
+    "id": "start-gate",
+    "model": null,
+    "type": "gate",
+    "position": [1130.41, 0.02, -316.8],
+    "rotationY": 0,
+    "scale": 1
+  },
+  {
+    "id": "lake-amphitheatre",
+    "model": null,
+    "type": "amphitheatre",
+    "position": [0, 0, 0],
+    "rotationY": 0,
+    "scale": 1
+  }
+]

@@ -29,6 +29,7 @@ import {
   GroundSystem,
   HazeSystem,
   LakeSystem,
+  LandmarksSystem,
   loadWorldData,
   PropsSystem,
   RoadsSystem,
@@ -83,9 +84,19 @@ async function bootstrap(): Promise<void> {
 
     const lakeSys = new LakeSystem(worldData);
     const propsSys = new PropsSystem(worldData);
+    const landmarksSys = new LandmarksSystem(worldData);
     const waterSys = new WaterSystem(
       worldData,
-      () => propsSys.getPlacedLamps(),
+      () => [
+        ...propsSys.getPlacedLamps(),
+        ...landmarksSys.getBridgeLightPositions().map((p) => ({
+          x: p[0],
+          y: p[1],
+          z: p[2],
+          color: 0x66ccff,
+          isLed: true,
+        })),
+      ],
       (mat) => lakeSys.setWaterMaterial(mat),
     );
 
@@ -102,6 +113,7 @@ async function bootstrap(): Promise<void> {
     const audioSys = new AudioSystem(() => vehicle.telemetry, worldData);
     game.register(audioSys);
     game.register(new AudioTestSystem(audioSys));
+    game.register(landmarksSys);
     game.register(propsSys);
     game.register(waterSys);
 
