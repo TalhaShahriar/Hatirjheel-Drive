@@ -5,6 +5,7 @@ import { makeRng } from '../core/rng';
 import type { GameContext, System } from '../core/types';
 import { registerBookmark } from '../debug/bookmarks';
 import { createFacadeMaterial, type FacadeMaterialSet } from '../render/materials/facadeMaterial';
+import { loadBakedAO, loadProbes, sampleProbeMultiplier, type ProbeData } from './aoLoader';
 import {
   buildBuildingGeometry,
   cleanBuildingRing,
@@ -129,6 +130,8 @@ export class BuildingsSystem implements System {
   private acGeo: THREE.BoxGeometry | null = null;
   private acMat: THREE.MeshStandardMaterial | null = null;
   private lodMat: THREE.MeshStandardMaterial | null = null;
+  private probeData: ProbeData | null = null;
+  private currentEnvMult = 1.0;
 
   constructor(worldData: WorldData) {
     this.worldData = worldData;
@@ -136,7 +139,13 @@ export class BuildingsSystem implements System {
 
   async init(ctx: GameContext): Promise<void> {
     this.ctx = ctx;
-    this.materials = await createFacadeMaterial();
+    const [mat, aoData, probeData] = await Promise.all([
+      createFacadeMaterial(),
+      loadBakedAO(),
+      loadProbes(),
+    ]);
+    this.materials = mat;
+    this.probeData = probeData;
 
     this.tankGeo = new THREE.CylinderGeometry(1.2, 1.2, 1.6, 10);
     this.tankMat = new THREE.MeshStandardMaterial({ roughness: 0.65, metalness: 0.1 });
@@ -180,10 +189,19 @@ export class BuildingsSystem implements System {
       const distLake = Math.sqrt(minDistToLakeSq(cx, cz, lakePts));
       const height = computeBuildingHeight(b, distLake);
       const color = computeBuildingColor(b.id);
+      const key = `${Math.floor(cx / chunkSize)},${Math.floor(cz / chunkSize)}`;
+      const aoChunk = aoData?.chunks[key];
+      const bIdx = chunkBuffers.get(key)?.length ?? 0;
+      if (aoChunk && bIdx < aoChunk.count) {
+        const ao = (aoData.data[aoChunk.offset + bIdx] ?? 255) / 255;
+        const aoFactor = 0.6 + 0.4 * ao;
+        color[0] *= aoFactor;
+        color[1] *= aoFactor;
+        color[2] *= aoFactor;
+      }
       const seed = (b.id % 10000) + 1;
       const buf = buildBuildingGeometry(ring, height, color, seed);
 
-      const key = `${Math.floor(cx / chunkSize)},${Math.floor(cz / chunkSize)}`;
       let list = chunkBuffers.get(key);
       if (!list) {
         list = [];
@@ -302,9 +320,14 @@ export class BuildingsSystem implements System {
     });
   }
 
-  update(): void {
+  update(dt = 0.016): void {
     if (!this.ctx || !this.materials || !this.lodMat) return;
     const cam = this.ctx.camera.position;
+    if (this.probeData) {
+      const targetMult = sampleProbeMultiplier(this.probeData, cam.x, cam.z);
+      this.currentEnvMult += (targetMult - this.currentEnvMult) * Math.min(1, dt * 2);
+      this.ctx.scene.environmentIntensity = config.lighting.environmentIntensity * this.currentEnvMult;
+    }
     for (const c of this.chunks.values()) {
       const dist = Math.hypot(c.cx - cam.x, c.cz - cam.z);
       const targetMat = dist > 400 ? this.lodMat : this.materials.facade;

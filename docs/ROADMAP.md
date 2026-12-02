@@ -34,7 +34,7 @@ Mark [x] when done, [~] when in progress.
 
 ## Phase 5 Optimize and publish
 - [x] 5.1 Streaming and LOD
-- [ ] 5.2 Baked ambient occlusion
+- [x] 5.2 Baked ambient occlusion
 - [ ] 5.3 Performance pass
 - [ ] 5.4 Menus, settings, credits, lap timer
 - [ ] 5.5 Build and publish (tag v1.0)

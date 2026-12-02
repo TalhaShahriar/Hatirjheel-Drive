@@ -2,7 +2,7 @@
 
 ## Map data
 © OpenStreetMap contributors. Data available under the Open Database License (ODbL) 1.0: https://www.openstreetmap.org/copyright
-Derived world geometry in `public/data/world.json` is generated from OpenStreetMap data under ODbL 1.0.
+Derived world geometry in `public/data/world.json` and baked AO/light probes (`public/data/ao.bin`, `public/data/ao.json`, `public/data/probes.json`) are generated from OpenStreetMap data under ODbL 1.0.
 
 ## 3D models
 
