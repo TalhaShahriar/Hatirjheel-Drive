@@ -33,6 +33,7 @@ import {
   SignsSystem,
   TestSceneSystem,
   TestTrackSystem,
+  TrafficSystem,
   TreesSystem,
   WiresSystem,
   type WorldBounds,
@@ -95,6 +96,7 @@ async function bootstrap(): Promise<void> {
     game.register(new FurnitureSystem(worldData));
     game.register(new SignsSystem(worldData));
     game.register(new HazeSystem());
+    game.register(new TrafficSystem(worldData, () => vehicle.telemetry));
     game.register(propsSys);
     game.register(waterSys);
 

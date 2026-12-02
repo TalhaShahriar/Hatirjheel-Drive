@@ -2,6 +2,7 @@ export interface GameEvents {
   resize: { width: number; height: number };
   qualityChanged: { preset: 'low' | 'medium' | 'high' };
   carImpact: { strength: number };
+  honk: { x: number; y: number; z: number };
 }
 
 type Listener<T> = (payload: T) => void;

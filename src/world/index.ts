@@ -10,6 +10,7 @@ export * from './roads';
 export * from './signs';
 export * from './testScene';
 export * from './testTrack';
+export * from './traffic';
 export * from './trees';
 export * from './wires';
 export * from './worldData';

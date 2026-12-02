@@ -260,6 +260,16 @@ export const config = {
     shopIntensity: 1.2,
     groundBandMeters: 4.0,
   },
+  traffic: {
+    maxPerType: 40,
+    maxAgentsLow: 25,
+    maxAgentsMedium: 60,
+    maxAgentsHigh: 100,
+    spawnMinDist: 150,
+    spawnMaxDist: 400,
+    despawnDist: 450,
+    physicsDist: 60,
+  },
   debug: {
     showStats: false,
     readyFrameCount: 30,
