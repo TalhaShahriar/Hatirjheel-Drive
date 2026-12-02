@@ -99,6 +99,7 @@ export class LakeSystem implements System {
 
   private readonly worldData: WorldData;
   private ctx: GameContext | null = null;
+  private readonly lakeMeshes: THREE.Mesh[] = [];
   private readonly geometries: THREE.BufferGeometry[] = [];
   private readonly materials: THREE.Material[] = [];
   private readonly colliders: RAPIER.Collider[] = [];
@@ -106,6 +107,12 @@ export class LakeSystem implements System {
 
   constructor(worldData: WorldData) {
     this.worldData = worldData;
+  }
+
+  setWaterMaterial(mat: THREE.Material): void {
+    for (const m of this.lakeMeshes) {
+      m.material = mat;
+    }
   }
 
   init(ctx: GameContext): void {
@@ -165,7 +172,9 @@ export class LakeSystem implements System {
       geo.setAttribute('shoreDist', new THREE.BufferAttribute(shoreDist, 1));
       geo.setIndex(new THREE.BufferAttribute(indices, 1));
       this.geometries.push(geo);
-      ctx.scene.add(new THREE.Mesh(geo, lakeMat));
+      const mesh = new THREE.Mesh(geo, lakeMat);
+      this.lakeMeshes.push(mesh);
+      ctx.scene.add(mesh);
     }
 
     // 2. Embankment strips + trimesh collider

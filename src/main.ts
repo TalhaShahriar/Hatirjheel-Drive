@@ -15,7 +15,7 @@ import {
   StatsOverlaySystem,
   TestHookSystem,
 } from './debug';
-import { ChaseCameraSystem, EnvironmentSystem, PostSystem } from './render';
+import { ChaseCameraSystem, EnvironmentSystem, PostSystem, WaterSystem } from './render';
 import { HudSystem, MinimapSystem } from './ui';
 import { RespawnSystem, VehicleSystem } from './vehicle';
 import {
@@ -72,10 +72,19 @@ async function bootstrap(): Promise<void> {
     bounds = getWorldBounds(worldData);
     lakeTestPos = [0, 0]; // Origin is main lake centroid
 
+    const lakeSys = new LakeSystem(worldData);
+    const propsSys = new PropsSystem(worldData);
+    const waterSys = new WaterSystem(
+      worldData,
+      () => propsSys.getPlacedLamps(),
+      (mat) => lakeSys.setWaterMaterial(mat),
+    );
+
     game.register(new GroundSystem(worldData));
-    game.register(new LakeSystem(worldData));
+    game.register(lakeSys);
     game.register(new RoadsSystem(worldData));
-    game.register(new PropsSystem(worldData));
+    game.register(propsSys);
+    game.register(waterSys);
 
     registerBookmark('lake', () => {
       const p = getLoopPointAtFraction(0.25);

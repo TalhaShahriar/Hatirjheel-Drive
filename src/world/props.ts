@@ -134,6 +134,13 @@ interface ChunkProps {
   bollards: THREE.Matrix4[];
 }
 
+export interface PlacedLamp {
+  x: number;
+  y: number;
+  z: number;
+  isLed: boolean;
+}
+
 /** Chunked instanced street lamps, fake light pools, railings, and bollards. */
 export class PropsSystem implements System {
   readonly name = 'props';
@@ -142,6 +149,7 @@ export class PropsSystem implements System {
   private ctx: GameContext | null = null;
   private poolMat: THREE.MeshBasicMaterial | null = null;
   private poolTex: THREE.CanvasTexture | null = null;
+  private readonly placedLamps: PlacedLamp[] = [];
   private readonly geometries: THREE.BufferGeometry[] = [];
   private readonly materials: THREE.Material[] = [];
   private readonly colliders: RAPIER.Collider[] = [];
@@ -149,6 +157,10 @@ export class PropsSystem implements System {
 
   constructor(worldData: WorldData) {
     this.worldData = worldData;
+  }
+
+  getPlacedLamps(): readonly PlacedLamp[] {
+    return this.placedLamps;
   }
 
   init(ctx: GameContext): void {
@@ -280,6 +292,7 @@ export class PropsSystem implements System {
         pos.set(lx, 0, lz);
         mat4.compose(pos, quat, scale);
         getChunk(lx, lz).sodiumLamps.push(mat4.clone());
+        this.placedLamps.push({ x: lx, y: 0, z: lz, isLed: false });
 
         pos.set(lx, 0.035, lz);
         mat4.compose(pos, new THREE.Quaternion(), scale);
@@ -327,6 +340,7 @@ export class PropsSystem implements System {
               pos.set(lx, y, lz);
               mat4.compose(pos, quat, scale);
               getChunk(lx, lz).sodiumLamps.push(mat4.clone());
+              this.placedLamps.push({ x: lx, y, z: lz, isLed: false });
 
               const px = a[0] + nx * side * Math.max(0, halfW - 1.5);
               const pz = a[1] + nz * side * Math.max(0, halfW - 1.5);
@@ -386,6 +400,7 @@ export class PropsSystem implements System {
             pos.set(lx, 0.2, lz);
             mat4.compose(pos, quat, scale);
             getChunk(lx, lz).ledLamps.push(mat4.clone());
+            this.placedLamps.push({ x: lx, y: 0.2, z: lz, isLed: true });
           }
         }
         if (s >= nextBollardS) {
