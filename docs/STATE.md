@@ -18,6 +18,7 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - Step 3.4: Chunked `PropsSystem` (`src/world/props.ts` — procedural sodium/LED street lamps, additive light pools, lake-side & bridge railings, bridge railing colliders, walkway bollards), plus `SpotLight` headlights (`H` toggle), brake tail lights, and reverse light on `carBody.ts`.
 - Step 3.5: `WaterSystem` (`src/render/water.ts` — TSL dual-scrolling normal lake shader with `shoreDist` depth blend, Fresnel sky reflection, shore foam, instanced shimmering lamp streaks, and 2 animated fountains).
 - Step 3.6: Procedural extruded-Shape supercar (`src/vehicle/carVisual.ts` — `buildCarVisual()`, fallback logged in `docs/ASSETS_TODO.md`), TSL `MeshPhysicalNodeMaterial` car paint with metallic-flake normal perturbation + clearcoat (`src/render/materials/carMaterial.ts`), 2-box compound Rapier collider (`src/vehicle/vehicle.ts`), palette & visual offset GUI (`src/debug/gui.ts`), and `tools/assets/inspectCar.mjs`.
+- Step 4.1: `BuildingsSystem` (`src/world/buildings.ts` + `src/world/buildingGeometry.ts` + `src/render/materials/facadeMaterial.ts`) — chunked (250 m) extruded buildings with 0.3 m parapets, Poly Haven `dirty_concrete` & `worn_plaster_wall` PBR textures, TSL lit window grid & ground-floor shop-front band, instanced rooftop water tanks & AC boxes, OBB colliders within 15 m of drivable roads, and `skyline` bookmark. Smoke (`skyline`): `geometries: 600`, `textures: 41`, `errors: []`.
 
 ## File map
 - `index.html` — `#game` full-window canvas and `#loading` overlay
@@ -66,6 +67,9 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - `src/render/water.ts` — `WaterSystem` (TSL lake shader, instanced lamp reflection streaks, 2 fountains)
 - `src/render/materials/roadMaterial.ts` — `createRoadMaterials()` (`RoadMaterialSet`: TSL wet asphalt + puddle noise + clearcoat, 1.5 m red/white curb, 0.6 m paving walkway)
 - `src/render/materials/carMaterial.ts` — `createCarMaterials()` (`CarMaterialSet`: TSL `MeshPhysicalNodeMaterial` clearcoat flake paint, dark glass, tire, rim, carbon)
+- `src/render/materials/facadeMaterial.ts` — `createFacadeMaterial()` (`FacadeMaterialSet`: TSL concrete/plaster facade, lit window grid, ground-floor shop-front band)
+- `src/world/buildingGeometry.ts` — `cleanBuildingRing`, `computeBuildingHeight`, `computeBuildingColor`, `buildBuildingGeometry`, `mergeBuildingBuffers`, `computeMinimumAreaOBB`
+- `src/world/buildings.ts` — `BuildingsSystem` (250 m chunked buildings, rooftop tanks/ACs, road-adjacent OBB colliders, `skyline` bookmark)
 - `src/vehicle/carVisual.ts` — `buildCarVisual()` (loads `assets/car/car.glb` if present, otherwise procedural extruded-Shape supercar with headlights, brake/reverse lights, and 4 wheels)
 - `tools/assets/inspectCar.mjs` — inspects `.glb` node tree, triangle count, and wheel node candidates (`[WHEEL?]`)
 - `src/world/props.ts` — `PropsSystem` (chunked `InstancedMesh` lamps, additive pools, railings, bollards)
@@ -109,6 +113,7 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - `lighting`: `exposure` (`0.95`), `wetness` (`0.7`), `toneMapping` (`'agx'`), `environmentIntensity` (`0.6`), `skyZenithColor` (`0x05070f`), `skyMidColor` (`0x0e1d40`), `skyHorizonColor` (`0xff8a3d`), `skyHorizonDeg` (`8`), `skyHorizonStrength` (`0.42`), `starMinElevDeg` (`25`), `starIntensity` (`0.4`), `moonColor` (`0x8fb2ff`), `moonIntensity` (`0.48`), `moonAzimuthDeg` (`215`), `moonElevationDeg` (`35`), `moonShadowSize` (`1024`), `moonShadowExtent` (`150`), `fogColor` (`0x261e2e`), `fogDensity` (`0.0009`), `fogScaleHeight` (`45`)
 - `post`: `bloomThreshold` (`0.9`), `bloomStrength` (`0.9`), `bloomRadius` (`0.6`), `vignetteStrength` (`0.35`), `shadowBlueLift` (`0.04`), `highlightWarmth` (`0.03`), `radialBlurStartKmh` (`150`), `radialBlurMaxKmh` (`280`), `radialBlurMaxStrength` (`0.3`)
 - `water`: `deepColor`, `shallowColor`, `shallowFadeMeters`, `roughness`, `normalScale1`/`2`, `normalSpeed1`/`2`, `normalStrength1`/`2`, `foamWidth`, `foamOpacity`, `streakOpacity`, `streakWidth`, `streakLength`, `streakRange`
+- `buildings`: `chunkSize`, `minHeight`, `maxHeight`, `floorHeight`, `minFloorsDefault`, `maxFloorsDefault`, `lakeBoostDist`, `lakeBoostFloors`, `parapetHeight`, `maxRingVertices`, `minAreaSqM`, `colliderRoadDist`, `rooftopMinAreaSqM`, `windowIntensity`, `shopIntensity`, `groundBandMeters`
 - `debug`: `showStats`, `readyFrameCount`, `freeCamMoveSpeed`, `freeCamFastMultiplier`, `freeCamLookSensitivity`, `freeCamMaxPitchRad`
 - `dynamicResolution`: `minScale`, `step`, `lowFpsThreshold`, `highFpsThreshold`, `windowSeconds`, `cooldownSeconds`
 - `testScene`: `groundSize`, `groundColor`, `cubeSize`, `cubeColor`, `cubePos`, `cubeSpinRadPerSec`, `cameraPos`, `sunColor`, `sunIntensity`, `sunPos`, `ambientColor`, `ambientIntensity`, `skyTopColor`, `skyBottomColor`

@@ -11,6 +11,8 @@ Derived world geometry in `public/data/world.json` is generated from OpenStreetM
 - Asphalt 02 1k PBR — Rob Tuytel (CC0, https://polyhaven.com/a/asphalt_02)
 - Brick Pavement 1k PBR — Charlotte Baglioni (CC0, https://polyhaven.com/a/brick_pavement)
 - Brushed Concrete 1k PBR — Dario Barresi & Dimitrios Savva (CC0, https://polyhaven.com/a/brushed_concrete)
+- Dirty Concrete 1k PBR — Rob Tuytel (CC0, https://polyhaven.com/a/dirty_concrete)
+- Worn Plaster Wall 1k PBR — Dimitrios Savva (CC0, https://polyhaven.com/a/worn_plaster_wall)
 
 ## Audio
 

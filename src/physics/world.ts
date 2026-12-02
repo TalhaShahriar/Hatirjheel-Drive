@@ -48,6 +48,7 @@ export class PhysicsWorld implements System {
   createStaticCuboid(
     halfExtents: readonly [number, number, number],
     position: readonly [number, number, number],
+    yawRad = 0,
   ): { body: RAPIER.RigidBody; collider: RAPIER.Collider } {
     const world = this.raw;
     const bodyDesc = RAPIER.RigidBodyDesc.fixed().setTranslation(
@@ -55,6 +56,10 @@ export class PhysicsWorld implements System {
       position[1],
       position[2],
     );
+    if (yawRad !== 0) {
+      const half = yawRad * 0.5;
+      bodyDesc.setRotation({ x: 0, y: Math.sin(half), z: 0, w: Math.cos(half) });
+    }
     const body = world.createRigidBody(bodyDesc);
     const colDesc = RAPIER.ColliderDesc.cuboid(halfExtents[0], halfExtents[1], halfExtents[2]);
     const collider = world.createCollider(colDesc, body);

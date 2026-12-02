@@ -26,7 +26,7 @@ Mark [x] when done, [~] when in progress.
 - [x] 3.6 Real supercar model (tag v0.3)
 
 ## Phase 4 Dhaka feel
-- [ ] 4.1 Building skyline
+- [x] 4.1 Building skyline
 - [ ] 4.2 Clutter, trees, Bangla signs
 - [ ] 4.3 Traffic
 - [ ] 4.4 Audio

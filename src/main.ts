@@ -19,6 +19,7 @@ import { ChaseCameraSystem, EnvironmentSystem, PostSystem, WaterSystem } from '.
 import { HudSystem, MinimapSystem } from './ui';
 import { RespawnSystem, VehicleSystem } from './vehicle';
 import {
+  BuildingsSystem,
   getFirstLoopBridgePose,
   getLoopPointAtFraction,
   getWorldBounds,
@@ -83,6 +84,7 @@ async function bootstrap(): Promise<void> {
     game.register(new GroundSystem(worldData));
     game.register(lakeSys);
     game.register(new RoadsSystem(worldData));
+    game.register(new BuildingsSystem(worldData));
     game.register(propsSys);
     game.register(waterSys);
 
