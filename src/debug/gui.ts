@@ -3,6 +3,7 @@ import {
   applyCarPreset,
   applyQualityPreset,
   config,
+  type CarColorName,
   type CarPresetName,
   type QualityPresetName,
 } from '../core/config';
@@ -67,6 +68,10 @@ export class DebugGuiSystem implements System {
     carFolder.add(config.car, 'frontFrictionSlip', 1.0, 5.0, 0.1);
     carFolder.add(config.car, 'rearFrictionSlip', 1.0, 5.0, 0.1);
     carFolder.add(config.car, 'stabilityGain', 0, 5000, 100);
+    carFolder.add(config.car, 'colorName', ['crimson', 'obsidian', 'cobalt', 'pearl'] as CarColorName[]);
+    carFolder.add(config.car.visualOffset, 'x', -0.5, 0.5, 0.01).name('offsetX');
+    carFolder.add(config.car.visualOffset, 'y', -0.5, 0.5, 0.01).name('offsetY');
+    carFolder.add(config.car.visualOffset, 'z', -0.5, 0.5, 0.01).name('offsetZ');
 
     const lightingFolder = gui.addFolder('Lighting');
     lightingFolder.add(config.lighting, 'exposure', 0.2, 3.0, 0.05);

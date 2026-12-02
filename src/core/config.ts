@@ -1,5 +1,6 @@
 export type QualityPresetName = 'low' | 'medium' | 'high';
 export type CarPresetName = 'grip' | 'drift';
+export type CarColorName = 'crimson' | 'obsidian' | 'cobalt' | 'pearl';
 
 export interface QualityPreset {
   renderScale: number;
@@ -53,6 +54,29 @@ export const config = {
   },
   car: {
     preset: 'grip' as CarPresetName,
+    colorName: 'crimson' as CarColorName,
+    palette: {
+      crimson: 0x8a0f1a,
+      obsidian: 0x161920,
+      cobalt: 0x0f3b8a,
+      pearl: 0xd8dee9,
+    } as Record<CarColorName, number>,
+    useModelWheels: true,
+    wheelNodePatterns: [
+      'wheel_fl',
+      'wheel_fr',
+      'wheel_rl',
+      'wheel_rr',
+      'Wheel.FL',
+      'Wheel.FR',
+      'Wheel.RL',
+      'Wheel.RR',
+      'wheel_front_left',
+      'wheel_front_right',
+      'wheel_rear_left',
+      'wheel_rear_right',
+    ] as readonly string[],
+    visualOffset: { x: 0, y: 0, z: 0 },
     mass: 1400,
     chassisSize: [2.0, 1.1, 4.5] as readonly [number, number, number],
     comOffsetY: -0.35,

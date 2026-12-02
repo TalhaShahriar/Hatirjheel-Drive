@@ -17,6 +17,7 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - Step 3.3: Poly Haven CC0 PBR sets (`asphalt_02`, `brick_pavement`, `brushed_concrete` -> ORM + WebP), TSL wet asphalt / painted curb / paving materials (`src/render/materials/roadMaterial.ts`), lane markings (`src/world/laneMarkings.ts`), and `config.lighting.wetness` (`0.7`) in debug GUI.
 - Step 3.4: Chunked `PropsSystem` (`src/world/props.ts` — procedural sodium/LED street lamps, additive light pools, lake-side & bridge railings, bridge railing colliders, walkway bollards), plus `SpotLight` headlights (`H` toggle), brake tail lights, and reverse light on `carBody.ts`.
 - Step 3.5: `WaterSystem` (`src/render/water.ts` — TSL dual-scrolling normal lake shader with `shoreDist` depth blend, Fresnel sky reflection, shore foam, instanced shimmering lamp streaks, and 2 animated fountains).
+- Step 3.6: Procedural extruded-Shape supercar (`src/vehicle/carVisual.ts` — `buildCarVisual()`, fallback logged in `docs/ASSETS_TODO.md`), TSL `MeshPhysicalNodeMaterial` car paint with metallic-flake normal perturbation + clearcoat (`src/render/materials/carMaterial.ts`), 2-box compound Rapier collider (`src/vehicle/vehicle.ts`), palette & visual offset GUI (`src/debug/gui.ts`), and `tools/assets/inspectCar.mjs`.
 
 ## File map
 - `index.html` — `#game` full-window canvas and `#loading` overlay
@@ -64,6 +65,9 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - `src/render/post.ts` — `PostSystem` (`RenderPipeline`: bloom, `radialBlur`, color grade, vignette, `fxaa`, disabled on `low`/`nopost=1`)
 - `src/render/water.ts` — `WaterSystem` (TSL lake shader, instanced lamp reflection streaks, 2 fountains)
 - `src/render/materials/roadMaterial.ts` — `createRoadMaterials()` (`RoadMaterialSet`: TSL wet asphalt + puddle noise + clearcoat, 1.5 m red/white curb, 0.6 m paving walkway)
+- `src/render/materials/carMaterial.ts` — `createCarMaterials()` (`CarMaterialSet`: TSL `MeshPhysicalNodeMaterial` clearcoat flake paint, dark glass, tire, rim, carbon)
+- `src/vehicle/carVisual.ts` — `buildCarVisual()` (loads `assets/car/car.glb` if present, otherwise procedural extruded-Shape supercar with headlights, brake/reverse lights, and 4 wheels)
+- `tools/assets/inspectCar.mjs` — inspects `.glb` node tree, triangle count, and wheel node candidates (`[WHEEL?]`)
 - `src/world/props.ts` — `PropsSystem` (chunked `InstancedMesh` lamps, additive pools, railings, bollards)
 - `src/world/laneMarkings.ts` — `buildRoadMarkings(road)` (edge white, dashed lane dividers, yellow median)
 - `tools/assets/optimize.mjs` — dedup/prune/weld/simplify/resample/resize/WebP-or-KTX2/meshopt GLB pipeline (`npm run assets:optimize`)
@@ -98,7 +102,7 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - `quality`: `preset`, `shadows`, `post`
 - `physics`: `fixedStep`, `gravity`, `maxSubSteps`
 - `input`: `steerRate`, `steerReturnRate`, `throttleRate`, `brakeRate`
-- `car`: `mass`, `chassisSize`, `comOffsetY`, `wheelX`, `wheelY`, `wheelZ`, `wheelRadius`, `wheelWidth`, `suspensionRestLength`, `suspensionStiffness`, `maxSuspensionTravel`, `frontFrictionSlip`, `rearFrictionSlip`, `dampingCompression`, `dampingRelaxation`, `engineForce`, `brakeForce`, `handbrakeForce`, `maxSteerAngle`, `minSteerAngle`, `steerReduceSpeedKmh`, `downforce`, `maxDownforce`, `spawnPos`, `followBack`, `followUp`
+- `car`: `mass`, `chassisSize`, `comOffsetY`, `wheelX`, `wheelY`, `wheelZ`, `wheelRadius`, `wheelWidth`, `suspensionRestLength`, `suspensionStiffness`, `maxSuspensionTravel`, `frontFrictionSlip`, `rearFrictionSlip`, `dampingCompression`, `dampingRelaxation`, `engineForce`, `brakeForce`, `handbrakeForce`, `maxSteerAngle`, `minSteerAngle`, `steerReduceSpeedKmh`, `downforce`, `maxDownforce`, `spawnPos`, `followBack`, `followUp`, `colorName`, `palette`, `useModelWheels`, `wheelNodePatterns`, `visualOffset`
 - `obstacles`: `count`, `minSize`, `maxSize`, `minDist`, `maxDist`, `color`
 - `camera`: `chaseDist`, `chaseHeight`, `chaseLookAhead`, `chaseLookHeight`, `farChaseDist`, `farChaseHeight`, `hoodOffset`, `hoodLookAhead`, `springStiffness`, `springDamping`, `velBlendMinKmh`, `velBlendMaxKmh`, `velBlendMaxWeight`, `dirSmoothRate`, `fovMin`, `fovMax`, `fovMaxSpeedKmh`, `fovSmoothRate`, `shakeBaseAmp`, `shakeSpeedAmp`, `impactMaxAmp`, `impactDecaySeconds`, `minGroundClearance`
 - `hud`: `idleRpm`, `redlineRpm`, `shiftPointsKmh`

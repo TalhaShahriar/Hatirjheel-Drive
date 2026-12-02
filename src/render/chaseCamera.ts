@@ -42,7 +42,12 @@ export class ChaseCameraSystem implements System {
 
   init(ctx: GameContext): void {
     this.ctx = ctx;
-    this.holdingBookmark = Boolean(ctx.params.cam && ctx.params.cam !== 'spawn');
+    if (ctx.params.cam === 'farChase') {
+      this.modeIndex = 2;
+      this.holdingBookmark = false;
+    } else {
+      this.holdingBookmark = Boolean(ctx.params.cam && ctx.params.cam !== 'spawn');
+    }
     this.onImpact = ({ strength }): void => {
       this.impactStrength = Math.max(this.impactStrength, strength);
     };
@@ -58,6 +63,25 @@ export class ChaseCameraSystem implements System {
           sx - fx * config.camera.chaseDist,
           sy + config.camera.chaseHeight,
           sz - fz * config.camera.chaseDist,
+        ],
+        target: [
+          sx + fx * config.camera.chaseLookAhead,
+          sy + config.camera.chaseLookHeight,
+          sz + fz * config.camera.chaseLookAhead,
+        ],
+      };
+    });
+
+    registerBookmark('farChase', () => {
+      const yaw = config.car.spawnHeadingRad;
+      const fx = -Math.sin(yaw);
+      const fz = -Math.cos(yaw);
+      const [sx, sy, sz] = config.car.spawnPos;
+      return {
+        position: [
+          sx - fx * config.camera.farChaseDist,
+          sy + config.camera.farChaseHeight,
+          sz - fz * config.camera.farChaseDist,
         ],
         target: [
           sx + fx * config.camera.chaseLookAhead,

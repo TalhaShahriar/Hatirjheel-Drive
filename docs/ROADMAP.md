@@ -23,7 +23,7 @@ Mark [x] when done, [~] when in progress.
 - [x] 3.3 Wet asphalt and lane markings
 - [x] 3.4 Lamps, railings, headlights
 - [x] 3.5 Water shader
-- [ ] 3.6 Real supercar model (tag v0.3)
+- [x] 3.6 Real supercar model (tag v0.3)
 
 ## Phase 4 Dhaka feel
 - [ ] 4.1 Building skyline

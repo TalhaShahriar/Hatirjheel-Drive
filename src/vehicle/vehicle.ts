@@ -3,7 +3,8 @@ import * as THREE from 'three/webgpu';
 import { config } from '../core/config';
 import type { GameContext, System } from '../core/types';
 import { nearestLoopPoint } from '../world/roads';
-import { buildPlaceholderCarMesh, type CarVisual } from './carBody';
+import type { CarVisual } from './carBody';
+import { buildCarVisual } from './carVisual';
 import { HandlingController } from './handling';
 
 export interface VehicleTelemetry {
@@ -54,7 +55,7 @@ export class VehicleSystem implements System {
     speedKmh: 0,
   };
 
-  init(ctx: GameContext): void {
+  async init(ctx: GameContext): Promise<void> {
     this.ctx = ctx;
     const c = config.car;
 
@@ -65,9 +66,17 @@ export class VehicleSystem implements System {
       angularDamping: 0.25,
     });
 
+    // Compound collider of 2 boxes: lower body + cabin
     const [w, h, l] = c.chassisSize;
-    const colDesc = RAPIER.ColliderDesc.cuboid(w * 0.5, h * 0.5, l * 0.5).setMass(c.mass * 0.5);
-    this.chassisCollider = ctx.physics.raw.createCollider(colDesc, this.chassisBody);
+    const lowerDesc = RAPIER.ColliderDesc.cuboid(w * 0.5, h * 0.32, l * 0.5)
+      .setTranslation(0, -0.12, 0)
+      .setMass(c.mass * 0.4);
+    this.chassisCollider = ctx.physics.raw.createCollider(lowerDesc, this.chassisBody);
+
+    const cabinDesc = RAPIER.ColliderDesc.cuboid(w * 0.38, h * 0.2, l * 0.22)
+      .setTranslation(0, 0.35, 0.1)
+      .setMass(c.mass * 0.1);
+    ctx.physics.raw.createCollider(cabinDesc, this.chassisBody);
 
     this.chassisBody.setAdditionalMassProperties(
       c.mass * 0.5,
@@ -95,7 +104,7 @@ export class VehicleSystem implements System {
     }
     this.controller = controller;
 
-    this.visual = buildPlaceholderCarMesh();
+    this.visual = await buildCarVisual();
     this.visual.root.position.set(...c.spawnPos);
     ctx.scene.add(this.visual.root);
 
