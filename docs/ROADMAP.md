@@ -36,5 +36,5 @@ Mark [x] when done, [~] when in progress.
 - [x] 5.1 Streaming and LOD
 - [x] 5.2 Baked ambient occlusion
 - [x] 5.3 Performance pass
-- [ ] 5.4 Menus, settings, credits, lap timer
+- [x] 5.4 Menus, settings, credits, lap timer
 - [ ] 5.5 Build and publish (tag v1.0)

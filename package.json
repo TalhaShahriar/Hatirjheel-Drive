@@ -17,6 +17,7 @@
     "data:preview": "node tools/osm/preview.mjs",
     "data:publish": "node tools/osm/publish.mjs",
     "data:bakeao": "node tools/world/bakeAO.mjs && node tools/world/bakeProbes.mjs",
+    "credits:build": "node tools/credits/build-credits.mjs",
     "assets:basis": "node tools/assets/copy-basis.mjs",
     "assets:optimize": "node tools/assets/optimize.mjs",
     "assets:check": "node tools/assets/check-licenses.mjs",

@@ -19,7 +19,7 @@ import {
   TestHookSystem,
 } from './debug';
 import { ChaseCameraSystem, EnvironmentSystem, PostSystem, WaterSystem } from './render';
-import { HudSystem, MinimapSystem } from './ui';
+import { HudSystem, MenusSystem, MinimapSystem } from './ui';
 import { RespawnSystem, VehicleSystem } from './vehicle';
 import {
   BuildingsSystem,
@@ -31,6 +31,7 @@ import {
   HazeSystem,
   LakeSystem,
   LandmarksSystem,
+  LapTimerSystem,
   loadWorldData,
   PropsSystem,
   RoadsSystem,
@@ -88,6 +89,7 @@ async function bootstrap(): Promise<void> {
     const propsSys = new PropsSystem(worldData);
     const landmarksSys = new LandmarksSystem(worldData);
     const streamingSys = new StreamingSystem(worldData);
+    const lapTimerSys = new LapTimerSystem(worldData, () => vehicle.telemetry);
     const waterSys = new WaterSystem(
       worldData,
       () => [
@@ -119,6 +121,8 @@ async function bootstrap(): Promise<void> {
     game.register(landmarksSys);
     game.register(streamingSys);
     game.register(new StreamTestSystem(streamingSys));
+    game.register(lapTimerSys);
+    game.register(new MenusSystem(() => lapTimerSys.restartLap()));
     game.register(propsSys);
     game.register(waterSys);
 
