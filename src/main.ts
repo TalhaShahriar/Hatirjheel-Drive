@@ -20,16 +20,21 @@ import { HudSystem, MinimapSystem } from './ui';
 import { RespawnSystem, VehicleSystem } from './vehicle';
 import {
   BuildingsSystem,
+  FurnitureSystem,
   getFirstLoopBridgePose,
   getLoopPointAtFraction,
   getWorldBounds,
   GroundSystem,
+  HazeSystem,
   LakeSystem,
   loadWorldData,
   PropsSystem,
   RoadsSystem,
+  SignsSystem,
   TestSceneSystem,
   TestTrackSystem,
+  TreesSystem,
+  WiresSystem,
   type WorldBounds,
 } from './world';
 
@@ -85,6 +90,11 @@ async function bootstrap(): Promise<void> {
     game.register(lakeSys);
     game.register(new RoadsSystem(worldData));
     game.register(new BuildingsSystem(worldData));
+    game.register(new TreesSystem(worldData));
+    game.register(new WiresSystem(worldData));
+    game.register(new FurnitureSystem(worldData));
+    game.register(new SignsSystem(worldData));
+    game.register(new HazeSystem());
     game.register(propsSys);
     game.register(waterSys);
 

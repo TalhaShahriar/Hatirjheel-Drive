@@ -27,7 +27,7 @@ Mark [x] when done, [~] when in progress.
 
 ## Phase 4 Dhaka feel
 - [x] 4.1 Building skyline
-- [ ] 4.2 Clutter, trees, Bangla signs
+- [x] 4.2 Clutter, trees, Bangla signs
 - [ ] 4.3 Traffic
 - [ ] 4.4 Audio
 - [ ] 4.5 Landmarks (tag v0.4)
