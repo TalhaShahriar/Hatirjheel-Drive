@@ -25,6 +25,7 @@ import {
   GroundSystem,
   LakeSystem,
   loadWorldData,
+  PropsSystem,
   RoadsSystem,
   TestSceneSystem,
   TestTrackSystem,
@@ -74,6 +75,7 @@ async function bootstrap(): Promise<void> {
     game.register(new GroundSystem(worldData));
     game.register(new LakeSystem(worldData));
     game.register(new RoadsSystem(worldData));
+    game.register(new PropsSystem(worldData));
 
     registerBookmark('lake', () => {
       const p = getLoopPointAtFraction(0.25);

@@ -15,6 +15,7 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - Step 3.1: Asset optimization (`tools/assets/optimize.mjs`), license checker (`tools/assets/check-licenses.mjs` wired to `prebuild`), Basis transcoder copy (`tools/assets/copy-basis.mjs` wired to `postinstall`), and `src/render/loaders.ts` (`loadGLTF`, `loadTexture`, `disposeCached`).
 - Step 3.2: Night mood (`src/render/environment.ts` TSL sky dome + stars, Poly Haven `blaubeuren_night_1k.hdr` IBL, texel-snapped moon shadow, `exponentialHeightFogFactor`; `src/render/post.ts` `RenderPipeline` with bloom, speed radial blur, color grade, vignette, FXAA; `compileAsync`).
 - Step 3.3: Poly Haven CC0 PBR sets (`asphalt_02`, `brick_pavement`, `brushed_concrete` -> ORM + WebP), TSL wet asphalt / painted curb / paving materials (`src/render/materials/roadMaterial.ts`), lane markings (`src/world/laneMarkings.ts`), and `config.lighting.wetness` (`0.7`) in debug GUI.
+- Step 3.4: Chunked `PropsSystem` (`src/world/props.ts` — procedural sodium/LED street lamps, additive light pools, lake-side & bridge railings, bridge railing colliders, walkway bollards), plus `SpotLight` headlights (`H` toggle), brake tail lights, and reverse light on `carBody.ts`.
 
 ## File map
 - `index.html` — `#game` full-window canvas and `#loading` overlay
@@ -61,6 +62,7 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - `src/render/environment.ts` — `EnvironmentSystem` (TSL sky dome + stars, `RGBELoader` HDRI env, moon shadow, height fog)
 - `src/render/post.ts` — `PostSystem` (`RenderPipeline`: bloom, `radialBlur`, color grade, vignette, `fxaa`, disabled on `low`/`nopost=1`)
 - `src/render/materials/roadMaterial.ts` — `createRoadMaterials()` (`RoadMaterialSet`: TSL wet asphalt + puddle noise + clearcoat, 1.5 m red/white curb, 0.6 m paving walkway)
+- `src/world/props.ts` — `PropsSystem` (chunked `InstancedMesh` lamps, additive pools, railings, bollards)
 - `src/world/laneMarkings.ts` — `buildRoadMarkings(road)` (edge white, dashed lane dividers, yellow median)
 - `tools/assets/optimize.mjs` — dedup/prune/weld/simplify/resample/resize/WebP-or-KTX2/meshopt GLB pipeline (`npm run assets:optimize`)
 - `tools/assets/check-licenses.mjs` — verifies `assets-src` and `public/assets` against `assets.csv` (`npm run assets:check`, `prebuild`)
@@ -69,7 +71,7 @@ Updated by the agent at the end of every step. Keep it short and factual.
 - `src/vehicle/drivetrainDisplay.ts` — `getGearIndicator`, `getGear`, `getRpm`
 - `src/ui/hud.ts` / `src/ui/hud.css` — `HudSystem` (speed, D/R/N, RPM bar, minimap placeholder, debug FPS)
 - `PhysicsWorld`: `step(dt)`, `createStaticCuboid(halfExtents, position)`, `createStaticTrimesh(vertices, indices)`, `createDynamicBody(spec)`, `remove(target)` (`src/physics/world.ts`)
-- `InputState`: `throttle`, `brake`, `steer`, `handbrake`, `consumeReset()`, `consumeCycleCamera()`, `setAutodriveThrottle(active)` (`src/core/input.ts`)
+- `InputState`: `throttle`, `brake`, `steer`, `handbrake`, `consumeReset()`, `consumeCycleCamera()`, `consumeToggleHeadlights()`, `setAutodriveThrottle(active)` (`src/core/input.ts`)
 - `VehicleSystem`: `constructor()`, `telemetry` (`position`, `quaternion`, `velocity`, `forwardSpeed`, `speedKmh`), emits `carImpact` (`{ strength }`) on `EventBus` (`src/vehicle/vehicle.ts`)
 - `ChaseCameraSystem`: `constructor(getTelemetry, isFreeCamActive)`, `getMode(): 'chase' | 'hood' | 'farChase'` (`src/render/chaseCamera.ts`)
 - `drivetrainDisplay`: `getGearIndicator(forwardSpeedMs, throttle, brake): 'D' | 'R' | 'N'`, `getGear(speedKmh): number`, `getRpm(speedKmh, throttle): number` (`src/vehicle/drivetrainDisplay.ts`)

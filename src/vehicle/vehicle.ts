@@ -41,6 +41,7 @@ export class VehicleSystem implements System {
   private currentSteer = 0;
   private forwardSpeed = 0;
   private speedKmh = 0;
+  private headlightsOn = true;
 
   private readonly wheelX = [-config.car.wheelX, config.car.wheelX, -config.car.wheelX, config.car.wheelX];
   private readonly wheelZ = [-config.car.wheelZ, -config.car.wheelZ, config.car.wheelZ, config.car.wheelZ];
@@ -230,6 +231,16 @@ export class VehicleSystem implements System {
 
     (this.telemetry as { forwardSpeed: number }).forwardSpeed = this.forwardSpeed;
     (this.telemetry as { speedKmh: number }).speedKmh = this.speedKmh;
+
+    if (this.ctx.input.consumeToggleHeadlights()) {
+      this.headlightsOn = !this.headlightsOn;
+    }
+    this.visual.setLights(
+      this.headlightsOn,
+      this.ctx.input.brake > 0.1,
+      this.forwardSpeed < -0.5,
+      config.quality.preset === 'high' && config.quality.shadows,
+    );
 
     if (window.__game) {
       window.__game.car.speedKmh = Math.round(this.speedKmh * 10) / 10;

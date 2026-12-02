@@ -21,7 +21,7 @@ Mark [x] when done, [~] when in progress.
 - [x] 3.1 Asset pipeline and license checker
 - [x] 3.2 Sky, tone mapping, fog, bloom
 - [x] 3.3 Wet asphalt and lane markings
-- [ ] 3.4 Lamps, railings, headlights
+- [x] 3.4 Lamps, railings, headlights
 - [ ] 3.5 Water shader
 - [ ] 3.6 Real supercar model (tag v0.3)
 

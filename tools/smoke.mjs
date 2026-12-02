@@ -74,9 +74,11 @@ async function runCam(browser, baseUrl, opts, cam, outName) {
 
   try {
     await page.goto(url, { waitUntil: 'domcontentloaded' });
-    await page.waitForFunction(() => Boolean(window.__game && window.__game.ready === true), {
-      timeout: 120000,
-    });
+    await page.waitForFunction(
+      () => Boolean(window.__game && window.__game.ready === true),
+      undefined,
+      { timeout: 120000 },
+    );
 
     if (opts.all) {
       const registered = await page.evaluate(() => window.__game?.bookmarks ?? []);

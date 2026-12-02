@@ -9,7 +9,8 @@ export type InputAction =
   | 'steerRight'
   | 'handbrake'
   | 'reset'
-  | 'cycleCamera';
+  | 'cycleCamera'
+  | 'toggleHeadlights';
 
 const KEY_BINDINGS: Record<string, InputAction> = {
   KeyW: 'throttle',
@@ -23,6 +24,7 @@ const KEY_BINDINGS: Record<string, InputAction> = {
   Space: 'handbrake',
   KeyR: 'reset',
   KeyC: 'cycleCamera',
+  KeyH: 'toggleHeadlights',
 };
 
 function moveToward(current: number, target: number, maxDelta: number): number {
@@ -52,6 +54,7 @@ export class InputState implements System {
   handbrake = false;
   reset = false;
   cycleCamera = false;
+  toggleHeadlights = false;
 
   private readonly held = new Set<InputAction>();
   private readonly gamepad = new GamepadReader();
@@ -72,6 +75,10 @@ export class InputState implements System {
       }
       if (action === 'cycleCamera') {
         if (!e.repeat) this.cycleCamera = true;
+        return;
+      }
+      if (action === 'toggleHeadlights') {
+        if (!e.repeat) this.toggleHeadlights = true;
         return;
       }
       this.held.add(action);
@@ -128,6 +135,12 @@ export class InputState implements System {
   consumeCycleCamera(): boolean {
     const val = this.cycleCamera;
     this.cycleCamera = false;
+    return val;
+  }
+
+  consumeToggleHeadlights(): boolean {
+    const val = this.toggleHeadlights;
+    this.toggleHeadlights = false;
     return val;
   }
 
